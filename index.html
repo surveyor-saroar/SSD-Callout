@@ -375,9 +375,8 @@
     <div id="voiceover-caption-wrap"></div>
   </div>
 
-  <!-- Three.js ও OrbitControls CDN -->
+  <!-- Three.js CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 
   <script>
     // ১. Web Audio API সাউন্ড সিন্থেসাইজার ও Audi ssd.aac ভয়েসওভার (আরও ২০% সাউন্ড বুস্টেড)
@@ -651,7 +650,7 @@
       voCaptionWrap.appendChild(row);
     }
 
-    // ৩. স্টেজ, কলআউট ও ৩ডি রেন্ডারার সেটআপ
+    // ৩. স্টেজ, কলআউট ও ৩ডি/ক্যানভাস অ্যানিমেশন সেটআপ
     const stage = document.getElementById('reel-stage');
     const container = document.getElementById('canvas-container');
     const calloutLayer = document.getElementById('callout-layer');
@@ -689,18 +688,21 @@
       calloutElements[sc.partKey] = el;
     });
 
-    // Three.js ভেরিয়েবলসমূহ
-    let scene, camera, renderer, controls;
+    // Three.js ভেরিয়েবলসমূহ ও নিজস্ব ড্র্যাগ ক্যামেরা কন্ট্রোল
+    let scene, camera, renderer;
     let backplateGroup, pcbGroup, heatsinkGroup;
     let nanoGlowHaloMat, nanoTraceMat, nanoPulses = [], nanoContacts = [];
     let ctrlNanoGlow, dramNanoGlow;
     let interactiveMeshes = [], anchorObjects = {};
     let desiredCamPos = new THREE.Vector3(...SCENES[0].camPos);
     let desiredTarget = new THREE.Vector3(...SCENES[0].target);
+    let currentTarget = new THREE.Vector3(...SCENES[0].target);
     let isTransitioning = true;
+    let isDragging = false;
+    let prevPointer = { x: 0, y: 0 };
     const tempVec = new THREE.Vector3();
 
-    // 2D Fallback Canvas ভেরিয়েবলসমূহ (Three.js/WebGL অনুপলব্ধ থাকলে অ্যানিমেশন চালানোর জন্য)
+    // 2D অ্যানিমেটেড ক্যানভাস (Three.js/WebGL না চললে বা ফলব্যাক হিসেবে পূর্ণ অ্যানিমেশন দেখায়)
     const fallbackCanvas = document.createElement('canvas');
     const fallbackCtx = fallbackCanvas.getContext('2d');
     fallbackCanvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:none;';
@@ -721,22 +723,12 @@
       scene = new THREE.Scene();
       camera = new THREE.PerspectiveCamera(42, initSize.width / initSize.height, 0.1, 140);
       camera.position.set(...SCENES[0].camPos);
+      camera.lookAt(currentTarget);
 
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
       renderer.setSize(initSize.width, initSize.height);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       container.appendChild(renderer.domElement);
-
-      if (typeof THREE.OrbitControls !== 'undefined') {
-        controls = new THREE.OrbitControls(camera, renderer.domElement);
-        controls.enableDamping = true;
-        controls.dampingFactor = 0.06;
-        controls.minDistance = 1.6;
-        controls.maxDistance = 18;
-        controls.addEventListener('start', () => {
-          isTransitioning = false;
-        });
-      }
 
       const ambientLight = new THREE.AmbientLight(0xdbeafe, 0.65);
       scene.add(ambientLight);
@@ -931,12 +923,18 @@
       }
 
       renderer.domElement.addEventListener('pointerdown', (e) => {
+        isDragging = true;
+        isTransitioning = false;
+        prevPointer = { x: e.clientX, y: e.clientY };
         pointerDownPos = { x: e.clientX, y: e.clientY };
       });
 
-      renderer.domElement.addEventListener('pointerup', (e) => {
+      window.addEventListener('pointerup', (e) => {
+        if (!isDragging) return;
+        isDragging = false;
         const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
         if (dist > 6) return;
+
         updateMouseFromEvent(e);
         raycaster.setFromCamera(mouse, camera);
         const hits = raycaster.intersectObjects(interactiveMeshes, false);
@@ -948,11 +946,40 @@
       });
 
       renderer.domElement.addEventListener('pointermove', (e) => {
+        if (isDragging) {
+          const dx = (e.clientX - prevPointer.x) * 0.012;
+          const dy = (e.clientY - prevPointer.y) * 0.012;
+          prevPointer = { x: e.clientX, y: e.clientY };
+
+          const offset = camera.position.clone().sub(currentTarget);
+          const cosX = Math.cos(dx);
+          const sinX = Math.sin(dx);
+          const nx = offset.x * cosX - offset.z * sinX;
+          const nz = offset.x * sinX + offset.z * cosX;
+          offset.x = nx;
+          offset.z = nz;
+          offset.y = Math.max(0.8, Math.min(14, offset.y + dy * 4));
+          camera.position.copy(currentTarget).add(offset);
+          desiredCamPos.copy(camera.position);
+          return;
+        }
+
         updateMouseFromEvent(e);
         raycaster.setFromCamera(mouse, camera);
         const hits = raycaster.intersectObjects(interactiveMeshes, false);
         container.style.cursor = hits.length > 0 ? 'pointer' : 'grab';
       });
+
+      renderer.domElement.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        isTransitioning = false;
+        const offset = camera.position.clone().sub(currentTarget);
+        const factor = e.deltaY > 0 ? 1.08 : 0.92;
+        const newLen = Math.max(1.8, Math.min(18, offset.length() * factor));
+        offset.setLength(newLen);
+        camera.position.copy(currentTarget).add(offset);
+        desiredCamPos.copy(camera.position);
+      }, { passive: false });
 
       return true;
     }
@@ -1029,6 +1056,11 @@
         el.style.left = `${Math.min(Math.max(pt.x, 18), Math.max(18, width - 245))}px`;
         el.style.top = `${Math.min(Math.max(pt.y, 185), height - 155)}px`;
       }
+    }
+
+    function scZoomScale(idx, elapsed) {
+      const base = (idx === 0 || idx === SCENES.length - 1) ? 0.92 : 1.18;
+      return base + Math.sin(elapsed * 2.2) * 0.025;
     }
 
     function drawFallbackAnimation(elapsed, delta) {
@@ -1110,17 +1142,15 @@
       fallbackCtx.restore();
     }
 
-    function scZoomScale(idx, elapsed) {
-      const base = (idx === 0 || idx === SCENES.length - 1) ? 0.92 : 1.18;
-      return base + Math.sin(elapsed * 2.2) * 0.025;
-    }
+    let lastFrameTime = performance.now();
+    const startTime = lastFrameTime;
 
-    const clock = new THREE.Clock();
-
-    function animate() {
+    function animate(nowMs) {
       requestAnimationFrame(animate);
-      const delta = Math.min(clock.getDelta(), 0.1);
-      const elapsed = clock.getElapsedTime();
+      const currentMs = nowMs || performance.now();
+      const delta = Math.min((currentMs - lastFrameTime) / 1000, 0.1);
+      const elapsed = (currentMs - startTime) / 1000;
+      lastFrameTime = currentMs;
 
       if (useThreeJS && renderer && scene && camera) {
         if (nanoGlowHaloMat) nanoGlowHaloMat.opacity = 0.24 + Math.sin(elapsed * 8.0) * 0.22;
@@ -1150,22 +1180,21 @@
 
         if (isTransitioning) {
           camera.position.lerp(desiredCamPos, 0.055);
-          if (controls) {
-            controls.target.lerp(desiredTarget, 0.065);
-            const angle = 0.0028;
-            const offset = camera.position.clone().sub(controls.target);
-            const cosA = Math.cos(angle);
-            const sinA = Math.sin(angle);
-            const nx = offset.x * cosA - offset.z * sinA;
-            const nz = offset.x * sinA + offset.z * cosA;
-            offset.x = nx;
-            offset.z = nz;
-            camera.position.copy(controls.target).add(offset);
-            desiredCamPos.copy(camera.position);
-          }
+          currentTarget.lerp(desiredTarget, 0.065);
+
+          const angle = 0.0028;
+          const offset = camera.position.clone().sub(currentTarget);
+          const cosA = Math.cos(angle);
+          const sinA = Math.sin(angle);
+          const nx = offset.x * cosA - offset.z * sinA;
+          const nz = offset.x * sinA + offset.z * cosA;
+          offset.x = nx;
+          offset.z = nz;
+          camera.position.copy(currentTarget).add(offset);
+          desiredCamPos.copy(camera.position);
         }
 
-        if (controls) controls.update();
+        camera.lookAt(currentTarget);
         renderer.render(scene, camera);
       } else {
         drawFallbackAnimation(elapsed, delta);
@@ -1202,9 +1231,10 @@
     activateScene(0, false);
     if (useThreeJS && camera) {
       camera.position.copy(desiredCamPos);
+      camera.lookAt(currentTarget);
     }
     startVoiceoverAudio(true);
-    animate();
+    requestAnimationFrame(animate);
   </script>
 </body>
 </html>
