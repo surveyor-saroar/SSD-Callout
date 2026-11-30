@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3D NVMe SSD — ভয়েস সিঙ্ক ও ২০% সাউন্ড বুস্ট</title>
+  <title>3D NVMe SSD — Audi ssd ভয়েস ও ২০% অতিরিক্ত সাউন্ড বুস্ট</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@600;700&display=swap" rel="stylesheet">
@@ -363,6 +363,9 @@
   </style>
 </head>
 <body>
+  <!-- আপলোডকৃত Audi ssd.aac ভয়েসওভার অডিও এলিমেন্ট -->
+  <audio id="voiceover-audio" src="Audi ssd.aac" preload="auto"></audio>
+
   <div id="reel-stage">
     <!-- উপর থেকে 1in নিচে সিন অনুযায়ী সেন্টার্ড টাইটেল -->
     <div id="scene-title-wrap"></div>
@@ -377,9 +380,13 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 
   <script>
-    // ১. Web Audio API সাউন্ড সিন্থেসাইজার (সাউন্ড ২০% ইনক্রিজ করা হয়েছে)
+    // ১. Web Audio API ভয়েসওভার ও সাউন্ড সিন্থেসাইজার (আগের চেয়ে আরও ২০% সাউন্ড বাড়ানো হয়েছে)
     let audioCtx = null;
-    const SOUND_BOOST = 1.2;
+    let voSourceNode = null;
+    let voGainNode = null;
+    const EXTRA_BOOST = 1.2 * 1.2; // আগের ১.২x এর সাথে আরও ২০% (১.৪৪x) বৃদ্ধি
+    const voAudioEl = document.getElementById('voiceover-audio');
+    voAudioEl.volume = 1.0;
 
     function ensureAudio() {
       if (!audioCtx) {
@@ -388,6 +395,30 @@
       }
       if (audioCtx.state === 'suspended') {
         audioCtx.resume();
+      }
+      if (!voSourceNode && voAudioEl) {
+        try {
+          voSourceNode = audioCtx.createMediaElementSource(voAudioEl);
+          voGainNode = audioCtx.createGain();
+          voGainNode.gain.value = EXTRA_BOOST;
+          voSourceNode.connect(voGainNode);
+          voGainNode.connect(audioCtx.destination);
+        } catch (err) {}
+      }
+      if (voGainNode) {
+        voGainNode.gain.value = EXTRA_BOOST;
+      }
+    }
+
+    function startVoiceoverAudio(fromStart = false) {
+      if (!voAudioEl) return;
+      ensureAudio();
+      if (fromStart) {
+        voAudioEl.currentTime = 0;
+      }
+      const playPromise = voAudioEl.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {});
       }
     }
 
@@ -428,7 +459,7 @@
           filter.frequency.exponentialRampToValueAtTime(240, now + 0.65);
         }
 
-        const mainPeakGain = Math.min(0.32 * SOUND_BOOST, 0.95);
+        const mainPeakGain = Math.min(0.32 * EXTRA_BOOST, 0.98);
         gain.gain.setValueAtTime(0.001, now);
         gain.gain.linearRampToValueAtTime(mainPeakGain, now + 0.12);
         gain.gain.exponentialRampToValueAtTime(0.001, now + (type === 'in' ? 0.62 : 0.72));
@@ -450,7 +481,7 @@
           pingOsc.frequency.setValueAtTime(1180, now + 0.35);
           pingOsc.frequency.exponentialRampToValueAtTime(1560, now + 0.52);
 
-          const pingPeakGain = Math.min(0.16 * SOUND_BOOST, 0.95);
+          const pingPeakGain = Math.min(0.16 * EXTRA_BOOST, 0.98);
           pingGain.gain.setValueAtTime(0.001, now + 0.35);
           pingGain.gain.linearRampToValueAtTime(pingPeakGain, now + 0.38);
           pingGain.gain.exponentialRampToValueAtTime(0.001, now + 0.56);
@@ -463,9 +494,11 @@
       } catch (e) {}
     }
 
-    window.addEventListener('pointerdown', () => ensureAudio(), { once: true });
+    window.addEventListener('pointerdown', () => {
+      startVoiceoverAudio(false);
+    }, { once: true });
 
-    // ২. সিন কনফিগারেশন (আপনার ভয়েসের সাথে সিঙ্ক করা ২-শব্দের ভয়েসওভার)
+    // ২. সিন কনফিগারেশন (Audi ssd.aac ভয়েস রেকর্ডিং অনুযায়ী)
     const SCENES = [
       {
         id: 'overview',
@@ -475,7 +508,7 @@
         camPos: [9.8, 7.4, 10.4],
         target: [0, 0, 0],
         headline: 'সুপারফাস্ট স্টোরেজ প্রযুক্তি NVMe SSD',
-        voiceover: 'সাধারণ হার্ডড্রাইভের চেয়ে কয়েকগুণ দ্রুতগতির স্টোরেজ SSD'
+        voiceover: 'সাধারণ হার্ডড্রাইভের চেয়ে কয়েকগুণ দ্রুতগতির স্টোরেজ SSD'[cite: 1]
       },
       {
         id: 'connector',
@@ -486,7 +519,7 @@
         target: [-2.22, 0.08, 0.05],
         title: 'M.2 গোল্ড কানেক্টর পিন',
         headline: 'হাই-স্পিড ডেটা ট্রান্সফার গোল্ড কানেক্টর',
-        voiceover: 'গোল্ড কানেক্টর পিন মাদারবোর্ডে যুক্ত হয়ে দ্রুত ডেটা পাঠায়'
+        voiceover: 'গোল্ড কানেক্টর পিন মাদারবোর্ডে যুক্ত হয়ে দ্রুত ডেটা পাঠায়'[cite: 1]
       },
       {
         id: 'heatsink',
@@ -497,7 +530,7 @@
         target: [0.15, 0.36, 0.1],
         title: 'CNC অ্যালুমিনিয়াম হিটসিঙ্ক',
         headline: 'উন্নত তাপ নিয়ন্ত্রণ অ্যালুমিনিয়াম হিটসিঙ্ক',
-        voiceover: 'অ্যালুমিনিয়াম হিটসিঙ্ক অতিরিক্ত তাপ কমিয়ে গতি স্থির রাখে'
+        voiceover: 'অ্যালুমিনিয়াম হিটসিঙ্ক অতিরিক্ত তাপ কমিয়ে গতি স্থির রাখে'[cite: 1]
       },
       {
         id: 'controller',
@@ -508,7 +541,7 @@
         target: [-1.12, 0.22, -0.02],
         title: 'প্রাইমারি কন্ট্রোলার চিপ',
         headline: 'স্মার্ট ডেটা প্রসেসিং কন্ট্রোলার চিপ',
-        voiceover: 'কন্ট্রোলার চিপ সব ফাইল রিড রাইট নিয়ন্ত্রণ করে'
+        voiceover: 'কন্ট্রোলার চিপ সব ফাইল রিড রাইট নিয়ন্ত্রণ করে'[cite: 1]
       },
       {
         id: 'dram',
@@ -519,7 +552,7 @@
         target: [-0.22, 0.22, 0.22],
         title: 'DRAM ক্যাশ মেমোরি',
         headline: 'তাৎক্ষণিক ফাইল অ্যাক্সেস ক্যাশ মেমোরি',
-        voiceover: 'এবং DRAM ক্যাশ দ্রুত ফাইল খুঁজে গতি বাড়ায়'
+        voiceover: 'এবং DRAM ক্যাশ দ্রুত ফাইল খুঁজে গতি বাড়ায়'[cite: 1]
       },
       {
         id: 'nand',
@@ -530,7 +563,7 @@
         target: [1.22, 0.22, 0],
         title: '3D NAND ফ্ল্যাশ স্টোরেজ',
         headline: 'বৃহৎ ও নিরাপদ ফ্ল্যাশ স্টোরেজ',
-        voiceover: '3D NAND চিপে সব ফাইল নিরাপদে জমা থাকে'
+        voiceover: '3D NAND চিপে সব ফাইল নিরাপদে জমা থাকে'[cite: 1]
       },
       {
         id: 'exploded_all',
@@ -540,7 +573,7 @@
         camPos: [9.6, 7.6, 10.1],
         target: [0, 0.22, 0],
         headline: 'সম্পূর্ণ হার্ডওয়্যার আর্কিটেকচার এক্সপ্লোডেড ভিউ',
-        voiceover: 'সব চিপ মিলে সম্পূর্ণ SSD তৈরি হয়'
+        voiceover: 'সব চিপ মিলে সম্পূর্ণ SSD তৈরি হয়'[cite: 1]
       }
     ];
 
@@ -910,6 +943,7 @@
         currentChunkIdx = 0;
         showVoiceoverChunk(voChunks[0]);
         chunkTimer = 0;
+        startVoiceoverAudio(false);
       });
       calloutLayer.appendChild(el);
       calloutElements[sc.partKey] = el;
@@ -979,6 +1013,7 @@
           currentChunkIdx = 0;
           showVoiceoverChunk(voChunks[0]);
           chunkTimer = 0;
+          startVoiceoverAudio(false);
         }
       }
     });
@@ -1049,6 +1084,9 @@
           goToScene(nextIdx);
           currentChunkIdx = 0;
           showVoiceoverChunk(voChunks[0]);
+          if (nextIdx === 0 && voAudioEl) {
+            startVoiceoverAudio(true);
+          }
         }
       }
 
@@ -1093,6 +1131,7 @@
     showVoiceoverChunk(voChunks[0]);
     chunkTimer = 0;
     camera.position.copy(desiredCamPos);
+    startVoiceoverAudio(true);
     animate();
   </script>
 </body>
