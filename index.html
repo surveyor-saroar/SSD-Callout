@@ -1,8 +1,9 @@
+<!DOCTYPE html>
 <html lang="bn">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3D NVMe SSD — ২-শব্দ সিকোয়েন্সিয়াল ভয়েসওভার ও ৯:১৬ রিল</title>
+  <title>3D NVMe SSD — ২-শব্দ ভয়েসওভার হাইলাইট ও ৯:১৬ রিল</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@600;700&display=swap" rel="stylesheet">
@@ -161,7 +162,7 @@
       }
     }
 
-    /* নিচে একসাথে মাত্র দুটি শব্দ করে চলা ভয়েসওভার (কোনো বর্ডার বা লাইন ছাড়া) */
+    /* নিচে ২-শব্দের ভয়েসওভার: বামের শব্দটি খালি ও অ্যানিমেটেড, পেছনের (ডানের) শব্দটি হলুদ হাইলাইট */
     #voiceover-caption-wrap {
       position: absolute;
       bottom: 54px;
@@ -170,28 +171,77 @@
       z-index: 9;
       display: flex;
       justify-content: center;
+      align-items: center;
       pointer-events: none;
     }
 
-    .vo-two-word {
-      display: inline-block;
+    .vo-two-word-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
       font-size: 20px;
       font-weight: 700;
-      background: var(--highlight-yellow);
-      color: var(--highlight-text);
-      padding: 4px 12px;
-      border-radius: 5px;
       border: none;
-      box-shadow: none;
-      text-decoration: none;
-      opacity: 0;
-      transform: translateY(6px) scale(0.96);
-      transition: opacity 0.16s ease, transform 0.16s ease;
+      background: transparent;
     }
 
-    .vo-two-word.show {
-      opacity: 1;
-      transform: translateY(0) scale(1);
+    /* বামের শব্দ: কোনো ব্যাকগ্রাউন্ড/বর্ডার ছাড়া খালি, স্মুথ স্লাইড-ইন অ্যানিমেশনসহ */
+    .vo-word-left {
+      display: inline-block;
+      color: #f8fafc;
+      background: transparent;
+      border: none;
+      padding: 3px 2px;
+      opacity: 0;
+      transform: translateY(7px);
+      animation: voLeftEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes voLeftEnter {
+      from {
+        opacity: 0;
+        transform: translateY(7px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* পেছনের (ডানের) শব্দ: হলুদ হাইলাইট বার সুইপ ও গাঢ় ডার্ক লেখা */
+    .vo-word-right {
+      position: relative;
+      display: inline-block;
+      color: #f8fafc;
+      padding: 3px 11px;
+      border-radius: 5px;
+      z-index: 1;
+      opacity: 0;
+      transform: translateY(7px);
+      animation:
+        voLeftEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0.08s forwards,
+        voRightText 0.36s cubic-bezier(0.22, 1, 0.36, 1) 0.16s forwards;
+    }
+
+    .vo-word-right::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--highlight-yellow);
+      border-radius: 5px;
+      z-index: -1;
+      transform: scaleX(0);
+      transform-origin: left center;
+      animation: hlBarSweep 0.36s cubic-bezier(0.22, 1, 0.36, 1) 0.16s forwards;
+    }
+
+    @keyframes voRightText {
+      0%, 25% {
+        color: #f8fafc;
+      }
+      100% {
+        color: var(--highlight-text);
+      }
     }
 
     /* HUD কলআউট ওভারলে লেয়ার */
@@ -318,7 +368,7 @@
     <div id="scene-title-wrap"></div>
     <div id="canvas-container"></div>
     <div id="callout-layer"></div>
-    <!-- নিচে একসাথে মাত্র দুটি শব্দের সিকোয়েন্সিয়াল ভয়েসওভার -->
+    <!-- নিচে ২-শব্দের সিকোয়েন্সিয়াল ভয়েসওভার (বামেরটি খালি, পেছনেরটি হাইলাইট) -->
     <div id="voiceover-caption-wrap"></div>
   </div>
 
@@ -519,41 +569,52 @@
       h1.classList.add('animate-in');
     }
 
-    // নিচের ২-শব্দ সিকোয়েন্সিয়াল ভয়েসওভার কন্ট্রোলার (এক সিনের সব ২-শব্দ শেষ হলেই পরের সিন)
+    // নিচের ২-শব্দ সিকোয়েন্সিয়াল ভয়েসওভার কন্ট্রোলার (বামেরটি খালি, পেছনেরটি হাইলাইট)
     const voCaptionWrap = document.getElementById('voiceover-caption-wrap');
     let voChunks = [];
     let currentChunkIdx = -1;
     let chunkTimer = 0;
-    const CHUNK_DURATION = 1.05; // প্রতিটি ২-শব্দের ধাপ দেখানোর সময় (সেকেন্ড)
-    let voBadgeEl = null;
+    const CHUNK_DURATION = 1.05;
 
     function setVoiceoverChunks(sentence) {
       const words = (sentence || '').trim().split(/\s+/).filter(Boolean);
       voChunks = [];
       for (let i = 0; i < words.length; i += 2) {
-        voChunks.push(words.slice(i, i + 2).join(' '));
+        voChunks.push(words.slice(i, i + 2));
       }
       if (!voChunks.length) {
-        voChunks = [''];
+        voChunks = [[]];
       }
       currentChunkIdx = -1;
-      chunkTimer = CHUNK_DURATION; // শুরুতেই প্রথম ২ শব্দ দেখানোর জন্য
+      chunkTimer = CHUNK_DURATION;
     }
 
-    function showVoiceoverChunk(text) {
+    function showVoiceoverChunk(pairWords) {
       voCaptionWrap.innerHTML = '';
-      if (!text) {
-        voBadgeEl = null;
-        return;
-      }
-      const span = document.createElement('span');
-      span.className = 'vo-two-word';
-      span.textContent = text;
-      voCaptionWrap.appendChild(span);
-      voBadgeEl = span;
+      if (!pairWords || !pairWords.length) return;
 
-      void span.offsetWidth;
-      span.classList.add('show');
+      const row = document.createElement('div');
+      row.className = 'vo-two-word-row';
+
+      if (pairWords.length >= 2) {
+        const leftSpan = document.createElement('span');
+        leftSpan.className = 'vo-word-left';
+        leftSpan.textContent = pairWords[0];
+
+        const rightSpan = document.createElement('span');
+        rightSpan.className = 'vo-word-right';
+        rightSpan.textContent = pairWords[1];
+
+        row.appendChild(leftSpan);
+        row.appendChild(rightSpan);
+      } else {
+        const rightSpan = document.createElement('span');
+        rightSpan.className = 'vo-word-right';
+        rightSpan.textContent = pairWords[0];
+        row.appendChild(rightSpan);
+      }
+
+      voCaptionWrap.appendChild(row);
     }
 
     // ৩. Three.js সিন, ক্যামেরা ও রেন্ডারার সেটআপ (9:16 রিল স্টেজ অনুযায়ী)
@@ -841,7 +902,12 @@
           <div class="callout-title">${sc.title}</div>
         </div>
       `;
-      el.addEventListener('click', () => goToScene(index));
+      el.addEventListener('click', () => {
+        goToScene(index);
+        currentChunkIdx = 0;
+        showVoiceoverChunk(voChunks[0]);
+        chunkTimer = 0;
+      });
       calloutLayer.appendChild(el);
       calloutElements[sc.partKey] = el;
     });
@@ -907,6 +973,9 @@
         const foundIdx = SCENES.findIndex(s => s.partKey === clickedKey);
         if (foundIdx !== -1) {
           goToScene(foundIdx);
+          currentChunkIdx = 0;
+          showVoiceoverChunk(voChunks[0]);
+          chunkTimer = 0;
         }
       }
     });
