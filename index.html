@@ -1,4 +1,517 @@
-},
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D NVMe SSD — সম্পূর্ণ অ্যানিমেশন ও Audi ssd ভয়েস</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #060a12;
+      --nano-cyan: #00f0ff;
+      --highlight-yellow: #ffd24c;
+      --highlight-text: #090d16;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    /* ফুল স্ক্রিন ব্যাকগ্রাউন্ড ও সেন্টারিং */
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      background: var(--bg-dark);
+      font-family: 'Hind Siliguri', sans-serif;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 9:16 রিল স্টেজ কন্টেইনার */
+    #reel-stage {
+      position: relative;
+      height: 100vh;
+      max-height: 100vh;
+      max-width: 100vw;
+      aspect-ratio: 9 / 16;
+      background: var(--bg-dark);
+      overflow: hidden;
+    }
+
+    @media (max-aspect-ratio: 9/16) {
+      #reel-stage {
+        width: 100vw;
+        height: auto;
+      }
+    }
+
+    #canvas-container {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      cursor: grab;
+    }
+
+    #canvas-container:active {
+      cursor: grabbing;
+    }
+
+    /* উপর থেকে ১ ইঞ্চি (1in) নিচে সেন্টার্ড সিন টাইটেল */
+    #scene-title-wrap {
+      position: absolute;
+      top: 1in;
+      left: 0;
+      right: 0;
+      z-index: 8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 0 18px;
+      pointer-events: none;
+      text-align: center;
+    }
+
+    .scene-headline {
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: #f8fafc;
+      letter-spacing: 0.2px;
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    .scene-headline.animate-in {
+      animation: headlineEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes headlineEnter {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* হলুদ মার্কের বাম পাশের সাধারণ লেখা হলুদ লেখার চেয়ে ২০% ছোট (0.8em) */
+    .title-prefix {
+      font-size: 0.8em;
+      font-weight: 600;
+      color: #e2e8f0;
+      vertical-align: middle;
+    }
+
+    /* শেষ দুটি শব্দের পেছনে হলুদ হাইলাইট বার */
+    .hl-words {
+      position: relative;
+      display: inline-block;
+      font-size: 1em;
+      font-weight: 700;
+      padding: 1px 10px 2px;
+      margin-left: 4px;
+      z-index: 1;
+      color: #f8fafc;
+      vertical-align: middle;
+    }
+
+    .hl-words::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--highlight-yellow);
+      border-radius: 4px;
+      z-index: -1;
+      transform: scaleX(0);
+      transform-origin: left center;
+    }
+
+    /* স্ক্রিনে আসার 0.32s পর থেকে 0.6s সময় জুড়ে scaleX(0) -> scaleX(1) এবং লেখার রঙ #090d16 */
+    .scene-headline.animate-in .hl-words {
+      animation: hlTextColor 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.32s forwards;
+    }
+
+    .scene-headline.animate-in .hl-words::before {
+      animation: hlBarSweep 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.32s forwards;
+    }
+
+    @keyframes hlBarSweep {
+      0% {
+        transform: scaleX(0);
+      }
+      100% {
+        transform: scaleX(1);
+      }
+    }
+
+    @keyframes hlTextColor {
+      0%, 25% {
+        color: #f8fafc;
+      }
+      100% {
+        color: var(--highlight-text);
+      }
+    }
+
+    /* নিচে ২-শব্দের ভয়েসওভার: বামের শব্দটি খালি ও অ্যানিমেটেড, পেছনের (ডানের) শব্দটি হলুদ হাইলাইট */
+    #voiceover-caption-wrap {
+      position: absolute;
+      bottom: 54px;
+      left: 16px;
+      right: 16px;
+      z-index: 9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .vo-two-word-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 20px;
+      font-weight: 700;
+      border: none;
+      background: transparent;
+    }
+
+    /* বামের শব্দ: কোনো ব্যাকগ্রাউন্ড/বর্ডার ছাড়া খালি, স্মুথ স্লাইড-ইন অ্যানিমেশনসহ */
+    .vo-word-left {
+      display: inline-block;
+      color: #f8fafc;
+      background: transparent;
+      border: none;
+      padding: 3px 2px;
+      opacity: 0;
+      transform: translateY(7px);
+      animation: voLeftEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes voLeftEnter {
+      from {
+        opacity: 0;
+        transform: translateY(7px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* পেছনের (ডানের) শব্দ: হলুদ হাইলাইট বার সুইপ ও গাঢ় ডার্ক লেখা */
+    .vo-word-right {
+      position: relative;
+      display: inline-block;
+      color: #f8fafc;
+      padding: 3px 11px;
+      border-radius: 5px;
+      z-index: 1;
+      opacity: 0;
+      transform: translateY(7px);
+      animation:
+        voLeftEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0.08s forwards,
+        voRightText 0.36s cubic-bezier(0.22, 1, 0.36, 1) 0.16s forwards;
+    }
+
+    .vo-word-right::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--highlight-yellow);
+      border-radius: 5px;
+      z-index: -1;
+      transform: scaleX(0);
+      transform-origin: left center;
+      animation: hlBarSweep 0.36s cubic-bezier(0.22, 1, 0.36, 1) 0.16s forwards;
+    }
+
+    @keyframes voRightText {
+      0%, 25% {
+        color: #f8fafc;
+      }
+      100% {
+        color: var(--highlight-text);
+      }
+    }
+
+    /* HUD কলআউট ওভারলে লেয়ার */
+    #callout-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .callout-item {
+      position: absolute;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    .callout-item.visible {
+      opacity: 1;
+    }
+
+    /* নানো গ্লো যুক্ত বর্গাকার অ্যাঙ্কর পয়েন্ট */
+    .anchor-square {
+      position: absolute;
+      left: -6px;
+      top: -6px;
+      width: 12px;
+      height: 12px;
+      border: 2px solid var(--nano-cyan);
+      background: rgba(0, 240, 255, 0.35);
+      box-shadow: 0 0 12px var(--nano-cyan), 0 0 22px rgba(0, 240, 255, 0.6);
+    }
+
+    .anchor-square::after {
+      content: '';
+      position: absolute;
+      inset: 2px;
+      background: #ffffff;
+      animation: pulseDot 0.85s infinite ease-in-out;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(0.7); opacity: 0.75; }
+      50% { transform: scale(1.25); opacity: 1; }
+    }
+
+    /* ৪৫° ডায়াগোনাল লিডার লাইন */
+    .leader-svg {
+      position: absolute;
+      left: 0;
+      top: -56px;
+      width: 72px;
+      height: 56px;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .leader-line {
+      fill: none;
+      stroke: #e2e8f0;
+      stroke-width: 1.7;
+      stroke-dasharray: 140;
+      stroke-dashoffset: 140;
+      transition: stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .callout-item.visible .leader-line {
+      stroke-dashoffset: 0;
+    }
+
+    /* মিনিমাল পরিচ্ছন্ন কলআউট বক্স */
+    .callout-box {
+      position: relative;
+      margin-left: 60px;
+      margin-top: -76px;
+      background: rgba(9, 14, 23, 0.92);
+      border: 1px solid rgba(226, 232, 240, 0.45);
+      padding: 8px 14px;
+      backdrop-filter: blur(8px);
+      white-space: nowrap;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .callout-item:hover .callout-box {
+      border-color: var(--nano-cyan);
+      transform: scale(1.03);
+    }
+
+    .callout-box::before,
+    .callout-box::after {
+      content: '';
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border-color: var(--nano-cyan);
+      border-style: solid;
+      box-shadow: 0 0 8px rgba(0, 240, 255, 0.5);
+    }
+
+    .callout-box::before {
+      top: -4px;
+      right: -4px;
+      border-width: 2px 2px 0 0;
+    }
+
+    .callout-box::after {
+      bottom: -4px;
+      left: -4px;
+      border-width: 0 0 2px 2px;
+    }
+
+    .callout-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #f8fafc;
+      letter-spacing: 0.3px;
+    }
+  </style>
+</head>
+<body>
+  <!-- আপলোডকৃত Audi ssd.aac ভয়েসওভার অডিও এলিমেন্ট -->
+  <audio id="voiceover-audio" src="Audi ssd.aac" preload="auto"></audio>
+
+  <div id="reel-stage">
+    <!-- উপর থেকে 1in নিচে সিন অনুযায়ী সেন্টার্ড টাইটেল -->
+    <div id="scene-title-wrap"></div>
+    <div id="canvas-container"></div>
+    <div id="callout-layer"></div>
+    <!-- নিচে ২-শব্দের সিকোয়েন্সিয়াল ভয়েসওভার (বামেরটি খালি, পেছনেরটি হাইলাইট) -->
+    <div id="voiceover-caption-wrap"></div>
+  </div>
+
+  <!-- Three.js ও OrbitControls CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+  <script>
+    // ১. Web Audio API সাউন্ড সিন্থেসাইজার ও Audi ssd.aac ভয়েসওভার (আরও ২০% সাউন্ড বুস্টেড)
+    let audioCtx = null;
+    let voSourceNode = null;
+    let voGainNode = null;
+    const EXTRA_BOOST = 1.44;
+    const voAudioEl = document.getElementById('voiceover-audio');
+
+    function ensureAudio() {
+      try {
+        if (!audioCtx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContext();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        if (!voSourceNode && voAudioEl && window.location.protocol !== 'file:') {
+          voSourceNode = audioCtx.createMediaElementSource(voAudioEl);
+          voGainNode = audioCtx.createGain();
+          voGainNode.gain.value = EXTRA_BOOST;
+          voSourceNode.connect(voGainNode);
+          voGainNode.connect(audioCtx.destination);
+        }
+        if (voGainNode) {
+          voGainNode.gain.value = EXTRA_BOOST;
+        }
+      } catch (e) {}
+    }
+
+    function startVoiceoverAudio(fromStart = false) {
+      if (!voAudioEl) return;
+      ensureAudio();
+      try {
+        if (fromStart) {
+          voAudioEl.currentTime = 0;
+        }
+        const p = voAudioEl.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    function playZoomSound(type = 'in') {
+      try {
+        ensureAudio();
+        if (!audioCtx || audioCtx.state !== 'running') return;
+        const now = audioCtx.currentTime;
+
+        const osc1 = audioCtx.createOscillator();
+        const osc2 = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        const gain = audioCtx.createGain();
+
+        filter.type = 'bandpass';
+        filter.Q.value = 2.4;
+
+        if (type === 'in') {
+          osc1.type = 'sawtooth';
+          osc2.type = 'sine';
+          osc1.frequency.setValueAtTime(110, now);
+          osc1.frequency.exponentialRampToValueAtTime(520, now + 0.55);
+
+          osc2.frequency.setValueAtTime(220, now);
+          osc2.frequency.exponentialRampToValueAtTime(880, now + 0.55);
+
+          filter.frequency.setValueAtTime(280, now);
+          filter.frequency.exponentialRampToValueAtTime(2200, now + 0.55);
+        } else {
+          osc1.type = 'triangle';
+          osc2.type = 'sine';
+          osc1.frequency.setValueAtTime(560, now);
+          osc1.frequency.exponentialRampToValueAtTime(95, now + 0.65);
+
+          osc2.frequency.setValueAtTime(840, now);
+          osc2.frequency.exponentialRampToValueAtTime(140, now + 0.65);
+
+          filter.frequency.setValueAtTime(2000, now);
+          filter.frequency.exponentialRampToValueAtTime(240, now + 0.65);
+        }
+
+        const mainPeakGain = Math.min(0.32 * EXTRA_BOOST, 0.98);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(mainPeakGain, now + 0.12);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + (type === 'in' ? 0.62 : 0.72));
+
+        osc1.connect(filter);
+        osc2.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + 0.75);
+        osc2.stop(now + 0.75);
+
+        if (type === 'in') {
+          const pingOsc = audioCtx.createOscillator();
+          const pingGain = audioCtx.createGain();
+          pingOsc.type = 'sine';
+          pingOsc.frequency.setValueAtTime(1180, now + 0.35);
+          pingOsc.frequency.exponentialRampToValueAtTime(1560, now + 0.52);
+
+          const pingPeakGain = Math.min(0.16 * EXTRA_BOOST, 0.98);
+          pingGain.gain.setValueAtTime(0.001, now + 0.35);
+          pingGain.gain.linearRampToValueAtTime(pingPeakGain, now + 0.38);
+          pingGain.gain.exponentialRampToValueAtTime(0.001, now + 0.56);
+
+          pingOsc.connect(pingGain);
+          pingGain.connect(audioCtx.destination);
+          pingOsc.start(now + 0.35);
+          pingOsc.stop(now + 0.58);
+        }
+      } catch (e) {}
+    }
+
+    window.addEventListener('pointerdown', () => {
+      startVoiceoverAudio(false);
+    }, { once: true });
+
+    // ২. সিন কনফিগারেশন (Audi ssd.aac ভয়েস রেকর্ডিং অনুযায়ী)
+    const SCENES = [
+      {
+        id: 'overview',
+        partKey: null,
+        exploded: false,
+        zoomType: 'out',
+        camPos: [9.8, 7.4, 10.4],
+        target: [0, 0, 0],
+        headline: 'সুপারফাস্ট স্টোরেজ প্রযুক্তি NVMe SSD',
+        voiceover: 'সাধারণ হার্ডড্রাইভের চেয়ে কয়েকগুণ দ্রুতগতির স্টোরেজ SSD'[cite: 1]
+      },
       {
         id: 'connector',
         partKey: 'connector',
@@ -138,10 +651,15 @@
       voCaptionWrap.appendChild(row);
     }
 
-    // ৩. Three.js সিন, ক্যামেরা ও রেন্ডারার সেটআপ (9:16 রিল স্টেজ অনুযায়ী)
+    // ৩. স্টেজ, কলআউট ও ৩ডি রেন্ডারার সেটআপ
     const stage = document.getElementById('reel-stage');
     const container = document.getElementById('canvas-container');
-    const scene = new THREE.Scene();
+    const calloutLayer = document.getElementById('callout-layer');
+    const calloutElements = {};
+
+    let currentSceneIdx = 0;
+    let isExploded = false;
+    let useThreeJS = false;
 
     function getStageSize() {
       return {
@@ -150,266 +668,7 @@
       };
     }
 
-    const initSize = getStageSize();
-    const camera = new THREE.PerspectiveCamera(42, initSize.width / initSize.height, 0.1, 140);
-    camera.position.set(...SCENES[0].camPos);
-
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setSize(initSize.width, initSize.height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    container.appendChild(renderer.domElement);
-
-    const controls = new THREE.OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
-    controls.dampingFactor = 0.06;
-    controls.minDistance = 1.6;
-    controls.maxDistance = 18;
-
-    // ৪. লাইটিং সেটআপ
-    const ambientLight = new THREE.AmbientLight(0xdbeafe, 0.65);
-    scene.add(ambientLight);
-
-    const directionalLight = new THREE.DirectionalLight(0xffffff, 0.85);
-    directionalLight.position.set(5, 9, 6);
-    scene.add(directionalLight);
-
-    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.65);
-    rimLight.position.set(-6, 4, -5);
-    scene.add(rimLight);
-
-    const pointLight = new THREE.PointLight(0x00f0ff, 0.75, 10);
-    pointLight.position.set(0, 1.8, 0.8);
-    scene.add(pointLight);
-
-    // ৫. নিচের ১/১ (1 × 1 ইউনিট) ৩ডি ব্যাকগ্রাউন্ড ফ্লোর গ্রিড
-    const floorGroup = new THREE.Group();
-    floorGroup.position.y = -1.15;
-
-    const grid1x1 = new THREE.GridHelper(36, 36, 0x00f0ff, 0x38bdf8);
-    grid1x1.material.opacity = 0.22;
-    grid1x1.material.transparent = true;
-    floorGroup.add(grid1x1);
-
-    scene.add(floorGroup);
-
-    // ৬. ৩ডি NVMe SSD মডেল (ম্যাট ফিনিশ + সক্রিয় নানো গ্লো)
-    const ssdGroup = new THREE.Group();
-    scene.add(ssdGroup);
-
-    const interactiveMeshes = [];
-    const anchorObjects = {};
-
-    function makeNonShinyMat(hexColor) {
-      return new THREE.MeshStandardMaterial({
-        color: hexColor,
-        metalness: 0.0,
-        roughness: 0.88
-      });
-    }
-
-    // (ক) নিচের ব্যাকপ্লেট
-    const backplateGroup = new THREE.Group();
-    const backplateMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(4.5, 0.08, 1.45),
-      makeNonShinyMat(0x1e293b)
-    );
-    backplateGroup.add(backplateMesh);
-    ssdGroup.add(backplateGroup);
-
-    // (খ) মেইন PCB বোর্ড লেয়ার
-    const pcbGroup = new THREE.Group();
-    const pcbMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(4.35, 0.07, 1.38),
-      makeNonShinyMat(0x0b121e)
-    );
-    pcbMesh.position.y = 0.1;
-    pcbGroup.add(pcbMesh);
-
-    const nanoGlowGroup = new THREE.Group();
-    const nanoGlowCoreMat = new THREE.MeshBasicMaterial({
-      color: 0x00f0ff,
-      transparent: true,
-      opacity: 0.96
-    });
-    const nanoGlowHaloMat = new THREE.MeshBasicMaterial({
-      color: 0x00f0ff,
-      transparent: true,
-      opacity: 0.42
-    });
-    const nanoTraceMat = new THREE.MeshBasicMaterial({
-      color: 0x00f0ff,
-      transparent: true,
-      opacity: 0.62
-    });
-
-    // PCB সার্কিট লাইন
-    for (let i = -0.44; i <= 0.44; i += 0.22) {
-      const trace = new THREE.Mesh(new THREE.BoxGeometry(3.55, 0.005, 0.014), nanoTraceMat);
-      trace.position.set(0.1, 0.138, i);
-      nanoGlowGroup.add(trace);
-    }
-
-    // চলমান ডেটা-পালস কণা
-    const nanoPulses = [];
-    [-0.22, 0, 0.22].forEach((zPos, idx) => {
-      const pulseWrap = new THREE.Group();
-      const core = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.013, 0.024), nanoGlowCoreMat);
-      const halo = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.02, 0.055), nanoGlowHaloMat);
-      pulseWrap.add(core);
-      pulseWrap.add(halo);
-      pulseWrap.position.set(-1.5 + idx * 0.9, 0.144, zPos);
-      nanoGlowGroup.add(pulseWrap);
-      nanoPulses.push({
-        mesh: pulseWrap,
-        baseZ: zPos,
-        speed: 1.85 + idx * 0.35,
-        offset: idx * 1.15
-      });
-    });
-
-    // M.2 গোল্ড কানেক্টর পিন + নানো গ্লো কন্টাক্ট
-    const connectorGroup = new THREE.Group();
-    const goldMat = makeNonShinyMat(0xd49b27);
-    const nanoContacts = [];
-
-    for (let z = -0.58; z <= 0.58; z += 0.08) {
-      if (z > 0.22 && z < 0.38) continue;
-      const pin = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.082, 0.045), goldMat);
-      pin.position.set(-2.26, 0.1, z);
-      pin.userData.partKey = 'connector';
-      connectorGroup.add(pin);
-      interactiveMeshes.push(pin);
-
-      const nanoContact = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.088, 0.024), nanoGlowCoreMat);
-      nanoContact.position.set(-2.06, 0.102, z);
-      nanoGlowGroup.add(nanoContact);
-
-      const nanoContactHalo = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.095, 0.048), nanoGlowHaloMat);
-      nanoContactHalo.position.set(-2.06, 0.102, z);
-      nanoGlowGroup.add(nanoContactHalo);
-
-      nanoContacts.push({ halo: nanoContactHalo, baseX: -2.06, phase: z * 7 });
-    }
-    pcbGroup.add(connectorGroup);
-
-    const connAnchor = new THREE.Object3D();
-    connAnchor.position.set(-2.24, 0.14, 0.08);
-    pcbGroup.add(connAnchor);
-    anchorObjects.connector = connAnchor;
-
-    // প্রাইমারি কন্ট্রোলার চিপ + নানো বর্ডার রিং
-    const controllerMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(0.72, 0.08, 0.72),
-      makeNonShinyMat(0x283548)
-    );
-    controllerMesh.position.set(-1.15, 0.17, -0.05);
-    controllerMesh.userData.partKey = 'controller';
-    pcbGroup.add(controllerMesh);
-    interactiveMeshes.push(controllerMesh);
-
-    const ctrlNanoGlow = new THREE.Mesh(
-      new THREE.BoxGeometry(0.77, 0.012, 0.77),
-      nanoGlowCoreMat
-    );
-    ctrlNanoGlow.position.set(-1.15, 0.142, -0.05);
-    nanoGlowGroup.add(ctrlNanoGlow);
-
-    const ctrlAnchor = new THREE.Object3D();
-    ctrlAnchor.position.set(-1.15, 0.22, -0.05);
-    pcbGroup.add(ctrlAnchor);
-    anchorObjects.controller = ctrlAnchor;
-
-    // DRAM ক্যাশ চিপ + নানো বর্ডার রিং
-    const dramMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(0.52, 0.07, 0.42),
-      makeNonShinyMat(0x1d283a)
-    );
-    dramMesh.position.set(-0.22, 0.165, 0.25);
-    dramMesh.userData.partKey = 'dram';
-    pcbGroup.add(dramMesh);
-    interactiveMeshes.push(dramMesh);
-
-    const dramNanoGlow = new THREE.Mesh(
-      new THREE.BoxGeometry(0.56, 0.01, 0.46),
-      nanoGlowCoreMat
-    );
-    dramNanoGlow.position.set(-0.22, 0.142, 0.25);
-    nanoGlowGroup.add(dramNanoGlow);
-
-    const dramAnchor = new THREE.Object3D();
-    dramAnchor.position.set(-0.22, 0.21, 0.25);
-    pcbGroup.add(dramAnchor);
-    anchorObjects.dram = dramAnchor;
-
-    // ডুয়াল 3D NAND ফ্ল্যাশ চিপ + নানো বর্ডার
-    const nandMat = makeNonShinyMat(0x1d283a);
-    const nand1 = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.075, 0.98), nandMat);
-    nand1.position.set(0.68, 0.17, 0);
-    nand1.userData.partKey = 'nand';
-    pcbGroup.add(nand1);
-    interactiveMeshes.push(nand1);
-
-    const nand1Glow = new THREE.Mesh(new THREE.BoxGeometry(0.99, 0.01, 1.02), nanoTraceMat);
-    nand1Glow.position.set(0.68, 0.141, 0);
-    nanoGlowGroup.add(nand1Glow);
-
-    const nand2 = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.075, 0.98), nandMat);
-    nand2.position.set(1.75, 0.17, 0);
-    nand2.userData.partKey = 'nand';
-    pcbGroup.add(nand2);
-    interactiveMeshes.push(nand2);
-
-    const nand2Glow = new THREE.Mesh(new THREE.BoxGeometry(0.99, 0.01, 1.02), nanoTraceMat);
-    nand2Glow.position.set(1.75, 0.141, 0);
-    nanoGlowGroup.add(nand2Glow);
-
-    const nandAnchor = new THREE.Object3D();
-    nandAnchor.position.set(1.22, 0.22, 0);
-    pcbGroup.add(nandAnchor);
-    anchorObjects.nand = nandAnchor;
-
-    pcbGroup.add(nanoGlowGroup);
-    ssdGroup.add(pcbGroup);
-
-    // (গ) উপরের CNC হিটসিঙ্ক লেয়ার + নানো গ্লো স্ট্রিপ
-    const heatsinkGroup = new THREE.Group();
-    const hsBase = new THREE.Mesh(
-      new THREE.BoxGeometry(4.1, 0.14, 1.42),
-      makeNonShinyMat(0x263346)
-    );
-    hsBase.position.set(0.1, 0.32, 0);
-    hsBase.userData.partKey = 'heatsink';
-    heatsinkGroup.add(hsBase);
-    interactiveMeshes.push(hsBase);
-
-    const finMat = makeNonShinyMat(0x3b4a61);
-    for (let x = -1.75; x <= 1.95; x += 0.22) {
-      const fin = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.14, 1.38), finMat);
-      fin.position.set(x, 0.45, 0);
-      fin.userData.partKey = 'heatsink';
-      heatsinkGroup.add(fin);
-      interactiveMeshes.push(fin);
-    }
-
-    const nanoStripCore = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.02, 0.03), nanoGlowCoreMat);
-    nanoStripCore.position.set(0.1, 0.39, 0.71);
-    heatsinkGroup.add(nanoStripCore);
-
-    const nanoStripHalo = new THREE.Mesh(new THREE.BoxGeometry(3.86, 0.045, 0.05), nanoGlowHaloMat);
-    nanoStripHalo.position.set(0.1, 0.39, 0.71);
-    heatsinkGroup.add(nanoStripHalo);
-
-    const hsAnchor = new THREE.Object3D();
-    hsAnchor.position.set(0.15, 0.52, 0.25);
-    heatsinkGroup.add(hsAnchor);
-    anchorObjects.heatsink = hsAnchor;
-
-    ssdGroup.add(heatsinkGroup);
-
-    // ৭. মিনিমাল কলআউট DOM তৈরি
-    const calloutLayer = document.getElementById('callout-layer');
-    const calloutElements = {};
-
+    // কলআউট DOM তৈরি
     SCENES.forEach((sc, index) => {
       if (!sc.title) return;
       const el = document.createElement('div');
@@ -430,13 +689,283 @@
       calloutElements[sc.partKey] = el;
     });
 
-    // ৮. সিন ও ২-শব্দ ভয়েসওভার সিকোয়েন্স কন্ট্রোল
-    let currentSceneIdx = 0;
-    let isExploded = false;
-
-    const desiredCamPos = new THREE.Vector3(...SCENES[0].camPos);
-    const desiredTarget = new THREE.Vector3(...SCENES[0].target);
+    // Three.js ভেরিয়েবলসমূহ
+    let scene, camera, renderer, controls;
+    let backplateGroup, pcbGroup, heatsinkGroup;
+    let nanoGlowHaloMat, nanoTraceMat, nanoPulses = [], nanoContacts = [];
+    let ctrlNanoGlow, dramNanoGlow;
+    let interactiveMeshes = [], anchorObjects = {};
+    let desiredCamPos = new THREE.Vector3(...SCENES[0].camPos);
+    let desiredTarget = new THREE.Vector3(...SCENES[0].target);
     let isTransitioning = true;
+    const tempVec = new THREE.Vector3();
+
+    // 2D Fallback Canvas ভেরিয়েবলসমূহ (Three.js/WebGL অনুপলব্ধ থাকলে অ্যানিমেশন চালানোর জন্য)
+    const fallbackCanvas = document.createElement('canvas');
+    const fallbackCtx = fallbackCanvas.getContext('2d');
+    fallbackCanvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:none;';
+    container.appendChild(fallbackCanvas);
+    let explodeProgress = 0;
+
+    function makeNonShinyMat(hexColor) {
+      return new THREE.MeshStandardMaterial({
+        color: hexColor,
+        metalness: 0.0,
+        roughness: 0.88
+      });
+    }
+
+    function initThreeScene() {
+      if (typeof THREE === 'undefined') return false;
+      const initSize = getStageSize();
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(42, initSize.width / initSize.height, 0.1, 140);
+      camera.position.set(...SCENES[0].camPos);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(initSize.width, initSize.height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      container.appendChild(renderer.domElement);
+
+      if (typeof THREE.OrbitControls !== 'undefined') {
+        controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.06;
+        controls.minDistance = 1.6;
+        controls.maxDistance = 18;
+        controls.addEventListener('start', () => {
+          isTransitioning = false;
+        });
+      }
+
+      const ambientLight = new THREE.AmbientLight(0xdbeafe, 0.65);
+      scene.add(ambientLight);
+
+      const directionalLight = new THREE.DirectionalLight(0xffffff, 0.85);
+      directionalLight.position.set(5, 9, 6);
+      scene.add(directionalLight);
+
+      const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.65);
+      rimLight.position.set(-6, 4, -5);
+      scene.add(rimLight);
+
+      const pointLight = new THREE.PointLight(0x00f0ff, 0.75, 10);
+      pointLight.position.set(0, 1.8, 0.8);
+      scene.add(pointLight);
+
+      const floorGroup = new THREE.Group();
+      floorGroup.position.y = -1.15;
+      const grid1x1 = new THREE.GridHelper(36, 36, 0x00f0ff, 0x38bdf8);
+      grid1x1.material.opacity = 0.22;
+      grid1x1.material.transparent = true;
+      floorGroup.add(grid1x1);
+      scene.add(floorGroup);
+
+      const ssdGroup = new THREE.Group();
+      scene.add(ssdGroup);
+
+      backplateGroup = new THREE.Group();
+      const backplateMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(4.5, 0.08, 1.45),
+        makeNonShinyMat(0x1e293b)
+      );
+      backplateGroup.add(backplateMesh);
+      ssdGroup.add(backplateGroup);
+
+      pcbGroup = new THREE.Group();
+      const pcbMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(4.35, 0.07, 1.38),
+        makeNonShinyMat(0x0b121e)
+      );
+      pcbMesh.position.y = 0.1;
+      pcbGroup.add(pcbMesh);
+
+      const nanoGlowGroup = new THREE.Group();
+      const nanoGlowCoreMat = new THREE.MeshBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.96 });
+      nanoGlowHaloMat = new THREE.MeshBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.42 });
+      nanoTraceMat = new THREE.MeshBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.62 });
+
+      for (let i = -0.44; i <= 0.44; i += 0.22) {
+        const trace = new THREE.Mesh(new THREE.BoxGeometry(3.55, 0.005, 0.014), nanoTraceMat);
+        trace.position.set(0.1, 0.138, i);
+        nanoGlowGroup.add(trace);
+      }
+
+      [-0.22, 0, 0.22].forEach((zPos, idx) => {
+        const pulseWrap = new THREE.Group();
+        const core = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.013, 0.024), nanoGlowCoreMat);
+        const halo = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.02, 0.055), nanoGlowHaloMat);
+        pulseWrap.add(core);
+        pulseWrap.add(halo);
+        pulseWrap.position.set(-1.5 + idx * 0.9, 0.144, zPos);
+        nanoGlowGroup.add(pulseWrap);
+        nanoPulses.push({ mesh: pulseWrap, baseZ: zPos, speed: 1.85 + idx * 0.35, offset: idx * 1.15 });
+      });
+
+      const connectorGroup = new THREE.Group();
+      const goldMat = makeNonShinyMat(0xd49b27);
+
+      for (let z = -0.58; z <= 0.58; z += 0.08) {
+        if (z > 0.22 && z < 0.38) continue;
+        const pin = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.082, 0.045), goldMat);
+        pin.position.set(-2.26, 0.1, z);
+        pin.userData.partKey = 'connector';
+        connectorGroup.add(pin);
+        interactiveMeshes.push(pin);
+
+        const nanoContact = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.088, 0.024), nanoGlowCoreMat);
+        nanoContact.position.set(-2.06, 0.102, z);
+        nanoGlowGroup.add(nanoContact);
+
+        const nanoContactHalo = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.095, 0.048), nanoGlowHaloMat);
+        nanoContactHalo.position.set(-2.06, 0.102, z);
+        nanoGlowGroup.add(nanoContactHalo);
+
+        nanoContacts.push({ halo: nanoContactHalo, baseX: -2.06, phase: z * 7 });
+      }
+      pcbGroup.add(connectorGroup);
+
+      const connAnchor = new THREE.Object3D();
+      connAnchor.position.set(-2.24, 0.14, 0.08);
+      pcbGroup.add(connAnchor);
+      anchorObjects.connector = connAnchor;
+
+      const controllerMesh = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.08, 0.72), makeNonShinyMat(0x283548));
+      controllerMesh.position.set(-1.15, 0.17, -0.05);
+      controllerMesh.userData.partKey = 'controller';
+      pcbGroup.add(controllerMesh);
+      interactiveMeshes.push(controllerMesh);
+
+      ctrlNanoGlow = new THREE.Mesh(new THREE.BoxGeometry(0.77, 0.012, 0.77), nanoGlowCoreMat);
+      ctrlNanoGlow.position.set(-1.15, 0.142, -0.05);
+      nanoGlowGroup.add(ctrlNanoGlow);
+
+      const ctrlAnchor = new THREE.Object3D();
+      ctrlAnchor.position.set(-1.15, 0.22, -0.05);
+      pcbGroup.add(ctrlAnchor);
+      anchorObjects.controller = ctrlAnchor;
+
+      const dramMesh = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.07, 0.42), makeNonShinyMat(0x1d283a));
+      dramMesh.position.set(-0.22, 0.165, 0.25);
+      dramMesh.userData.partKey = 'dram';
+      pcbGroup.add(dramMesh);
+      interactiveMeshes.push(dramMesh);
+
+      dramNanoGlow = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.01, 0.46), nanoGlowCoreMat);
+      dramNanoGlow.position.set(-0.22, 0.142, 0.25);
+      nanoGlowGroup.add(dramNanoGlow);
+
+      const dramAnchor = new THREE.Object3D();
+      dramAnchor.position.set(-0.22, 0.21, 0.25);
+      pcbGroup.add(dramAnchor);
+      anchorObjects.dram = dramAnchor;
+
+      const nandMat = makeNonShinyMat(0x1d283a);
+      const nand1 = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.075, 0.98), nandMat);
+      nand1.position.set(0.68, 0.17, 0);
+      nand1.userData.partKey = 'nand';
+      pcbGroup.add(nand1);
+      interactiveMeshes.push(nand1);
+
+      const nand1Glow = new THREE.Mesh(new THREE.BoxGeometry(0.99, 0.01, 1.02), nanoTraceMat);
+      nand1Glow.position.set(0.68, 0.141, 0);
+      nanoGlowGroup.add(nand1Glow);
+
+      const nand2 = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.075, 0.98), nandMat);
+      nand2.position.set(1.75, 0.17, 0);
+      nand2.userData.partKey = 'nand';
+      pcbGroup.add(nand2);
+      interactiveMeshes.push(nand2);
+
+      const nand2Glow = new THREE.Mesh(new THREE.BoxGeometry(0.99, 0.01, 1.02), nanoTraceMat);
+      nand2Glow.position.set(1.75, 0.141, 0);
+      nanoGlowGroup.add(nand2Glow);
+
+      const nandAnchor = new THREE.Object3D();
+      nandAnchor.position.set(1.22, 0.22, 0);
+      pcbGroup.add(nandAnchor);
+      anchorObjects.nand = nandAnchor;
+
+      pcbGroup.add(nanoGlowGroup);
+      ssdGroup.add(pcbGroup);
+
+      heatsinkGroup = new THREE.Group();
+      const hsBase = new THREE.Mesh(new THREE.BoxGeometry(4.1, 0.14, 1.42), makeNonShinyMat(0x263346));
+      hsBase.position.set(0.1, 0.32, 0);
+      hsBase.userData.partKey = 'heatsink';
+      heatsinkGroup.add(hsBase);
+      interactiveMeshes.push(hsBase);
+
+      const finMat = makeNonShinyMat(0x3b4a61);
+      for (let x = -1.75; x <= 1.95; x += 0.22) {
+        const fin = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.14, 1.38), finMat);
+        fin.position.set(x, 0.45, 0);
+        fin.userData.partKey = 'heatsink';
+        heatsinkGroup.add(fin);
+        interactiveMeshes.push(fin);
+      }
+
+      const nanoStripCore = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.02, 0.03), nanoGlowCoreMat);
+      nanoStripCore.position.set(0.1, 0.39, 0.71);
+      heatsinkGroup.add(nanoStripCore);
+
+      const nanoStripHalo = new THREE.Mesh(new THREE.BoxGeometry(3.86, 0.045, 0.05), nanoGlowHaloMat);
+      nanoStripHalo.position.set(0.1, 0.39, 0.71);
+      heatsinkGroup.add(nanoStripHalo);
+
+      const hsAnchor = new THREE.Object3D();
+      hsAnchor.position.set(0.15, 0.52, 0.25);
+      heatsinkGroup.add(hsAnchor);
+      anchorObjects.heatsink = hsAnchor;
+
+      ssdGroup.add(heatsinkGroup);
+
+      const raycaster = new THREE.Raycaster();
+      const mouse = new THREE.Vector2();
+      let pointerDownPos = { x: 0, y: 0 };
+
+      function updateMouseFromEvent(e) {
+        const rect = renderer.domElement.getBoundingClientRect();
+        mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      }
+
+      renderer.domElement.addEventListener('pointerdown', (e) => {
+        pointerDownPos = { x: e.clientX, y: e.clientY };
+      });
+
+      renderer.domElement.addEventListener('pointerup', (e) => {
+        const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+        if (dist > 6) return;
+        updateMouseFromEvent(e);
+        raycaster.setFromCamera(mouse, camera);
+        const hits = raycaster.intersectObjects(interactiveMeshes, false);
+        if (hits.length > 0) {
+          const clickedKey = hits[0].object.userData.partKey;
+          const foundIdx = SCENES.findIndex(s => s.partKey === clickedKey);
+          if (foundIdx !== -1) activateScene(foundIdx, true);
+        }
+      });
+
+      renderer.domElement.addEventListener('pointermove', (e) => {
+        updateMouseFromEvent(e);
+        raycaster.setFromCamera(mouse, camera);
+        const hits = raycaster.intersectObjects(interactiveMeshes, false);
+        container.style.cursor = hits.length > 0 ? 'pointer' : 'grab';
+      });
+
+      return true;
+    }
+
+    try {
+      useThreeJS = initThreeScene();
+    } catch (err) {
+      useThreeJS = false;
+    }
+
+    if (!useThreeJS) {
+      fallbackCanvas.style.display = 'block';
+    }
 
     function activateScene(index, shouldPlaySound = true) {
       const prevIdx = currentSceneIdx;
@@ -448,12 +977,13 @@
       }
 
       isExploded = sc.exploded;
-      desiredCamPos.set(...sc.camPos);
-      desiredTarget.set(...sc.target);
-      isTransitioning = true;
+      if (useThreeJS) {
+        desiredCamPos.set(...sc.camPos);
+        desiredTarget.set(...sc.target);
+        isTransitioning = true;
+      }
 
       renderSceneHeadline(sc.headline);
-
       voChunks = buildChunks(sc.voiceover);
       currentChunkIdx = 0;
       chunkTimer = 0;
@@ -464,68 +994,125 @@
       });
     }
 
-    controls.addEventListener('start', () => {
-      isTransitioning = false;
-    });
-
-    const raycaster = new THREE.Raycaster();
-    const mouse = new THREE.Vector2();
-    let pointerDownPos = { x: 0, y: 0 };
-
-    function updateMouseFromEvent(e) {
-      const rect = renderer.domElement.getBoundingClientRect();
-      mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-    }
-
-    renderer.domElement.addEventListener('pointerdown', (e) => {
-      pointerDownPos = { x: e.clientX, y: e.clientY };
-    });
-
-    renderer.domElement.addEventListener('pointerup', (e) => {
-      const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
-      if (dist > 6) return;
-
-      updateMouseFromEvent(e);
-      raycaster.setFromCamera(mouse, camera);
-      const hits = raycaster.intersectObjects(interactiveMeshes, false);
-
-      if (hits.length > 0) {
-        const clickedKey = hits[0].object.userData.partKey;
-        const foundIdx = SCENES.findIndex(s => s.partKey === clickedKey);
-        if (foundIdx !== -1) {
-          activateScene(foundIdx, true);
-        }
-      }
-    });
-
-    renderer.domElement.addEventListener('pointermove', (e) => {
-      updateMouseFromEvent(e);
-      raycaster.setFromCamera(mouse, camera);
-      const hits = raycaster.intersectObjects(interactiveMeshes, false);
-      container.style.cursor = hits.length > 0 ? 'pointer' : 'grab';
-    });
-
-    const tempVec = new THREE.Vector3();
     function updateCalloutPositions() {
       const { width, height } = getStageSize();
-      Object.keys(anchorObjects).forEach(key => {
-        const el = calloutElements[key];
-        if (!el || !el.classList.contains('visible')) return;
+      const sc = SCENES[currentSceneIdx];
 
-        anchorObjects[key].getWorldPosition(tempVec);
-        tempVec.project(camera);
+      if (useThreeJS && camera) {
+        Object.keys(anchorObjects).forEach(key => {
+          const el = calloutElements[key];
+          if (!el || !el.classList.contains('visible')) return;
 
-        const x = (tempVec.x * 0.5 + 0.5) * width;
-        const y = (-(tempVec.y * 0.5) + 0.5) * height;
+          anchorObjects[key].getWorldPosition(tempVec);
+          tempVec.project(camera);
 
-        const maxBoxWidth = 245;
-        const clampedX = Math.min(Math.max(x, 18), Math.max(18, width - maxBoxWidth));
-        const clampedY = Math.min(Math.max(y, 185), height - 155);
+          const x = (tempVec.x * 0.5 + 0.5) * width;
+          const y = (-(tempVec.y * 0.5) + 0.5) * height;
 
-        el.style.left = `${clampedX}px`;
-        el.style.top = `${clampedY}px`;
-      });
+          const maxBoxWidth = 245;
+          const clampedX = Math.min(Math.max(x, 18), Math.max(18, width - maxBoxWidth));
+          const clampedY = Math.min(Math.max(y, 185), height - 155);
+
+          el.style.left = `${clampedX}px`;
+          el.style.top = `${clampedY}px`;
+        });
+      } else if (sc && sc.partKey && calloutElements[sc.partKey]) {
+        const el = calloutElements[sc.partKey];
+        const fallbackCoords = {
+          connector: { x: width * 0.22, y: height * 0.52 },
+          heatsink: { x: width * 0.45, y: height * 0.42 },
+          controller: { x: width * 0.34, y: height * 0.48 },
+          dram: { x: width * 0.48, y: height * 0.54 },
+          nand: { x: width * 0.62, y: height * 0.50 }
+        };
+        const pt = fallbackCoords[sc.partKey] || { x: width * 0.45, y: height * 0.48 };
+        el.style.left = `${Math.min(Math.max(pt.x, 18), Math.max(18, width - 245))}px`;
+        el.style.top = `${Math.min(Math.max(pt.y, 185), height - 155)}px`;
+      }
+    }
+
+    function drawFallbackAnimation(elapsed, delta) {
+      const { width, height } = getStageSize();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (fallbackCanvas.width !== Math.round(width * dpr) || fallbackCanvas.height !== Math.round(height * dpr)) {
+        fallbackCanvas.width = Math.round(width * dpr);
+        fallbackCanvas.height = Math.round(height * dpr);
+      }
+      fallbackCtx.save();
+      fallbackCtx.scale(dpr, dpr);
+      fallbackCtx.clearRect(0, 0, width, height);
+
+      const targetExp = isExploded ? 1 : 0;
+      explodeProgress += (targetExp - explodeProgress) * Math.min(delta * 6, 1);
+
+      const cx = width * 0.5;
+      const cy = height * 0.52;
+      const scale = scZoomScale(currentSceneIdx, elapsed);
+
+      // ১x১ পার্সপেক্টিভ গ্রিড
+      fallbackCtx.strokeStyle = 'rgba(0, 240, 255, 0.16)';
+      fallbackCtx.lineWidth = 1;
+      const spacing = 36;
+      const offsetX = (elapsed * 18) % spacing;
+      for (let gx = (cx % spacing) + offsetX - spacing; gx < width + spacing; gx += spacing) {
+        fallbackCtx.beginPath();
+        fallbackCtx.moveTo(gx, cy - 40);
+        fallbackCtx.lineTo(gx + (gx - cx) * 0.45, height);
+        fallbackCtx.stroke();
+      }
+      for (let gy = cy + 20; gy < height; gy += spacing) {
+        fallbackCtx.beginPath();
+        fallbackCtx.moveTo(0, gy);
+        fallbackCtx.lineTo(width, gy);
+        fallbackCtx.stroke();
+      }
+
+      fallbackCtx.translate(cx, cy);
+      fallbackCtx.scale(scale, scale);
+
+      // ব্যাকপ্লেট
+      const bpY = explodeProgress * 32;
+      fallbackCtx.fillStyle = '#1e293b';
+      fallbackCtx.fillRect(-135, -34 + bpY, 270, 68);
+
+      // PCB + নানো গ্লো
+      const pcbY = -explodeProgress * 12;
+      fallbackCtx.fillStyle = '#0b121e';
+      fallbackCtx.fillRect(-130, -32 + pcbY, 260, 64);
+
+      const pulseX = (((elapsed * 110) % 210) - 105);
+      fallbackCtx.fillStyle = '#00f0ff';
+      fallbackCtx.shadowColor = '#00f0ff';
+      fallbackCtx.shadowBlur = 12;
+      fallbackCtx.fillRect(pulseX - 14, -2 + pcbY, 28, 4);
+      fallbackCtx.shadowBlur = 0;
+
+      // গোল্ড কানেক্টর
+      fallbackCtx.fillStyle = '#d49b27';
+      fallbackCtx.fillRect(-146, -26 + pcbY, 18, 52);
+
+      // চিপসমূহ
+      fallbackCtx.fillStyle = '#283548';
+      fallbackCtx.fillRect(-85, -18 + pcbY, 44, 36);
+      fallbackCtx.fillStyle = '#1d283a';
+      fallbackCtx.fillRect(-25, 4 + pcbY, 32, 22);
+      fallbackCtx.fillRect(25, -22 + pcbY, 46, 44);
+      fallbackCtx.fillRect(80, -22 + pcbY, 46, 44);
+
+      // হিটসিঙ্ক
+      const hsY = -explodeProgress * 54 - 16;
+      fallbackCtx.fillStyle = '#263346';
+      fallbackCtx.fillRect(-122, -32 + hsY, 244, 24);
+      fallbackCtx.strokeStyle = '#00f0ff';
+      fallbackCtx.lineWidth = 2;
+      fallbackCtx.strokeRect(-122, -32 + hsY, 244, 24);
+
+      fallbackCtx.restore();
+    }
+
+    function scZoomScale(idx, elapsed) {
+      const base = (idx === 0 || idx === SCENES.length - 1) ? 0.92 : 1.18;
+      return base + Math.sin(elapsed * 2.2) * 0.025;
     }
 
     const clock = new THREE.Clock();
@@ -535,23 +1122,54 @@
       const delta = Math.min(clock.getDelta(), 0.1);
       const elapsed = clock.getElapsedTime();
 
-      // নানো গ্লো চলাচল ও পালসেশন
-      nanoGlowHaloMat.opacity = 0.24 + Math.sin(elapsed * 8.0) * 0.22;
-      nanoTraceMat.opacity = 0.48 + Math.sin(elapsed * 6.5) * 0.22;
+      if (useThreeJS && renderer && scene && camera) {
+        if (nanoGlowHaloMat) nanoGlowHaloMat.opacity = 0.24 + Math.sin(elapsed * 8.0) * 0.22;
+        if (nanoTraceMat) nanoTraceMat.opacity = 0.48 + Math.sin(elapsed * 6.5) * 0.22;
 
-      nanoPulses.forEach(p => {
-        const travel = ((elapsed * p.speed + p.offset) % 3.2) - 1.5;
-        p.mesh.position.x = travel;
-        p.mesh.position.z = p.baseZ + Math.sin(elapsed * 7.0 + p.offset) * 0.018;
-      });
+        nanoPulses.forEach(p => {
+          const travel = ((elapsed * p.speed + p.offset) % 3.2) - 1.5;
+          p.mesh.position.x = travel;
+          p.mesh.position.z = p.baseZ + Math.sin(elapsed * 7.0 + p.offset) * 0.018;
+        });
 
-      nanoContacts.forEach(c => {
-        c.halo.position.x = c.baseX + Math.sin(elapsed * 8.5 + c.phase) * 0.014;
-      });
+        nanoContacts.forEach(c => {
+          c.halo.position.x = c.baseX + Math.sin(elapsed * 8.5 + c.phase) * 0.014;
+        });
 
-      const borderPulse = 1.0 + Math.sin(elapsed * 7.5) * 0.035;
-      ctrlNanoGlow.scale.set(borderPulse, 1, borderPulse);
-      dramNanoGlow.scale.set(borderPulse, 1, borderPulse);
+        const borderPulse = 1.0 + Math.sin(elapsed * 7.5) * 0.035;
+        if (ctrlNanoGlow) ctrlNanoGlow.scale.set(borderPulse, 1, borderPulse);
+        if (dramNanoGlow) dramNanoGlow.scale.set(borderPulse, 1, borderPulse);
+
+        const targetHsY = isExploded ? 0.85 : 0.0;
+        const targetPcbY = isExploded ? 0.2 : 0.0;
+        const targetBpY = isExploded ? -0.4 : 0.0;
+
+        if (heatsinkGroup) heatsinkGroup.position.y += (targetHsY - heatsinkGroup.position.y) * 0.08;
+        if (pcbGroup) pcbGroup.position.y += (targetPcbY - pcbGroup.position.y) * 0.08;
+        if (backplateGroup) backplateGroup.position.y += (targetBpY - backplateGroup.position.y) * 0.08;
+
+        if (isTransitioning) {
+          camera.position.lerp(desiredCamPos, 0.055);
+          if (controls) {
+            controls.target.lerp(desiredTarget, 0.065);
+            const angle = 0.0028;
+            const offset = camera.position.clone().sub(controls.target);
+            const cosA = Math.cos(angle);
+            const sinA = Math.sin(angle);
+            const nx = offset.x * cosA - offset.z * sinA;
+            const nz = offset.x * sinA + offset.z * cosA;
+            offset.x = nx;
+            offset.z = nz;
+            camera.position.copy(controls.target).add(offset);
+            desiredCamPos.copy(camera.position);
+          }
+        }
+
+        if (controls) controls.update();
+        renderer.render(scene, camera);
+      } else {
+        drawFallbackAnimation(elapsed, delta);
+      }
 
       // বর্তমান সিনের ২-শব্দের ভয়েসওভার ধাপ চালানো; সব শেষ হলে পরবর্তী সিনে যাওয়া
       chunkTimer += delta;
@@ -569,44 +1187,22 @@
         }
       }
 
-      const targetHsY = isExploded ? 0.85 : 0.0;
-      const targetPcbY = isExploded ? 0.2 : 0.0;
-      const targetBpY = isExploded ? -0.4 : 0.0;
-
-      heatsinkGroup.position.y += (targetHsY - heatsinkGroup.position.y) * 0.08;
-      pcbGroup.position.y += (targetPcbY - pcbGroup.position.y) * 0.08;
-      backplateGroup.position.y += (targetBpY - backplateGroup.position.y) * 0.08;
-
-      if (isTransitioning) {
-        camera.position.lerp(desiredCamPos, 0.055);
-        controls.target.lerp(desiredTarget, 0.065);
-
-        const angle = 0.0028;
-        const offset = camera.position.clone().sub(controls.target);
-        const cosA = Math.cos(angle);
-        const sinA = Math.sin(angle);
-        const nx = offset.x * cosA - offset.z * sinA;
-        const nz = offset.x * sinA + offset.z * cosA;
-        offset.x = nx;
-        offset.z = nz;
-        camera.position.copy(controls.target).add(offset);
-        desiredCamPos.copy(camera.position);
-      }
-
-      controls.update();
       updateCalloutPositions();
-      renderer.render(scene, camera);
     }
 
     window.addEventListener('resize', () => {
       const { width, height } = getStageSize();
-      camera.aspect = width / height;
-      camera.updateProjectionMatrix();
-      renderer.setSize(width, height);
+      if (useThreeJS && camera && renderer) {
+        camera.aspect = width / height;
+        camera.updateProjectionMatrix();
+        renderer.setSize(width, height);
+      }
     });
 
     activateScene(0, false);
-    camera.position.copy(desiredCamPos);
+    if (useThreeJS && camera) {
+      camera.position.copy(desiredCamPos);
+    }
     startVoiceoverAudio(true);
     animate();
   </script>
