@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3D NVMe SSD — ২-শব্দ ভয়েসওভার হাইলাইট ও ৯:১৬ রিল</title>
+  <title>3D NVMe SSD — সিন টাইমকোড ও মাউস ক্লিক ON/OFF</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@600;700&display=swap" rel="stylesheet">
@@ -48,6 +48,42 @@
         width: 100vw;
         height: auto;
       }
+    }
+
+    /* একদম উপরে প্রতিটি সিনের টাইমকোড ও মাউস ক্লিক ON/OFF স্ট্যাটাস */
+    #top-hud-bar {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      right: 14px;
+      z-index: 12;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .hud-pill {
+      background: rgba(9, 14, 23, 0.86);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      color: #f8fafc;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 6px;
+      backdrop-filter: blur(6px);
+      white-space: nowrap;
+    }
+
+    .hud-pill.click-on {
+      border-color: rgba(74, 222, 128, 0.65);
+      color: #86efac;
+    }
+
+    .hud-pill.click-off {
+      border-color: rgba(248, 113, 113, 0.65);
+      color: #fca5a5;
     }
 
     #canvas-container {
@@ -353,6 +389,10 @@
   <audio id="voice-audio" src="Audi ssd.aac" preload="auto"></audio>
 
   <div id="reel-stage">
+    <div id="top-hud-bar">
+      <div id="scene-timecode-display" class="hud-pill">সিন ১/৭ • 00:00.0 - 00:03.4</div>
+      <div id="mouse-click-status" class="hud-pill click-on">মাউস ক্লিক: ON</div>
+    </div>
     <div id="scene-title-wrap"></div>
     <div id="canvas-container"></div>
     <div id="callout-layer"></div>
@@ -456,6 +496,30 @@
           pingOsc.stop(now + 0.58);
         }
       } catch (e) {}
+    }
+
+    let mouseClickEnabled = true;
+    const clickStatusEl = document.getElementById('mouse-click-status');
+    const timecodeDisplayEl = document.getElementById('scene-timecode-display');
+
+    function updateClickStatusUI() {
+      if (!clickStatusEl) return;
+      clickStatusEl.textContent = `মাউস ক্লিক: ${mouseClickEnabled ? 'ON' : 'OFF'}`;
+      clickStatusEl.className = `hud-pill ${mouseClickEnabled ? 'click-on' : 'click-off'}`;
+    }
+
+    function toggleMouseClickMode() {
+      mouseClickEnabled = !mouseClickEnabled;
+      updateClickStatusUI();
+    }
+
+    function formatTimecode(sec) {
+      const safe = Math.max(0, sec);
+      const mins = Math.floor(safe / 60);
+      const rem = safe % 60;
+      const whole = Math.floor(rem);
+      const tenths = Math.floor((rem - whole) * 10);
+      return `${String(mins).padStart(2, '0')}:${String(whole).padStart(2, '0')}.${tenths}`;
     }
 
     window.addEventListener('pointerdown', () => {
@@ -573,6 +637,25 @@
     let currentChunkIdx = -1;
     let chunkTimer = 0;
     const CHUNK_DURATION = 1.15;
+
+    const sceneTimeRanges = [];
+    (() => {
+      let cursor = 0;
+      SCENES.forEach(sc => {
+        const wCount = (sc.voiceover || '').trim().split(/\s+/).filter(Boolean).length;
+        const steps = Math.max(1, Math.ceil(wCount / 2));
+        const dur = steps * CHUNK_DURATION;
+        sceneTimeRanges.push({ start: cursor, end: cursor + dur, duration: dur });
+        cursor += dur;
+      });
+    })();
+
+    function updateTopTimecode(sceneIdx, elapsedInScene) {
+      if (!timecodeDisplayEl) return;
+      const range = sceneTimeRanges[sceneIdx] || { start: 0, end: 0 };
+      const nowSec = range.start + Math.min(elapsedInScene, range.duration || 0);
+      timecodeDisplayEl.textContent = `সিন ${sceneIdx + 1}/${SCENES.length} • ${formatTimecode(nowSec)} [${formatTimecode(range.start)} - ${formatTimecode(range.end)}]`;
+    }
 
     function setVoiceoverChunks(sentence) {
       const words = (sentence || '').trim().split(/\s+/).filter(Boolean);
@@ -886,7 +969,9 @@
           <div class="callout-title">${sc.title}</div>
         </div>
       `;
-      el.addEventListener('click', () => {
+      el.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        if (!mouseClickEnabled) return;
         goToScene(index);
         currentChunkIdx = 0;
         showVoiceoverChunk(voChunks[0]);
@@ -898,6 +983,7 @@
 
     let currentSceneIdx = 0;
     let isExploded = false;
+    let sceneElapsed = 0;
 
     const desiredCamPos = new THREE.Vector3(...SCENES[0].camPos);
     const desiredTarget = new THREE.Vector3(...SCENES[0].target);
@@ -906,6 +992,7 @@
     function goToScene(index) {
       const prevIdx = currentSceneIdx;
       currentSceneIdx = index;
+      sceneElapsed = 0;
       const sc = SCENES[index];
 
       if (prevIdx !== index) {
@@ -919,6 +1006,7 @@
 
       renderSceneHeadline(sc.headline);
       setVoiceoverChunks(sc.voiceover);
+      updateTopTimecode(currentSceneIdx, 0);
 
       Object.keys(calloutElements).forEach(key => {
         calloutElements[key].classList.toggle('visible', key === sc.partKey);
@@ -947,6 +1035,9 @@
       const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
       if (dist > 6) return;
 
+      toggleMouseClickMode();
+      if (!mouseClickEnabled) return;
+
       updateMouseFromEvent(e);
       raycaster.setFromCamera(mouse, camera);
       const hits = raycaster.intersectObjects(interactiveMeshes, false);
@@ -964,6 +1055,10 @@
     });
 
     renderer.domElement.addEventListener('pointermove', (e) => {
+      if (!mouseClickEnabled) {
+        container.style.cursor = 'grab';
+        return;
+      }
       updateMouseFromEvent(e);
       raycaster.setFromCamera(mouse, camera);
       const hits = raycaster.intersectObjects(interactiveMeshes, false);
@@ -998,6 +1093,7 @@
       requestAnimationFrame(animate);
       const delta = clock.getDelta();
       const elapsed = clock.getElapsedTime();
+      sceneElapsed += delta;
 
       nanoGlowHaloMat.opacity = 0.24 + Math.sin(elapsed * 8.0) * 0.22;
       nanoTraceMat.opacity = 0.48 + Math.sin(elapsed * 6.5) * 0.22;
@@ -1015,6 +1111,8 @@
       const borderPulse = 1.0 + Math.sin(elapsed * 7.5) * 0.035;
       ctrlNanoGlow.scale.set(borderPulse, 1, borderPulse);
       dramNanoGlow.scale.set(borderPulse, 1, borderPulse);
+
+      updateTopTimecode(currentSceneIdx, sceneElapsed);
 
       chunkTimer += delta;
       if (chunkTimer >= CHUNK_DURATION) {
@@ -1069,6 +1167,7 @@
       renderer.setSize(width, height);
     });
 
+    updateClickStatusUI();
     goToScene(0);
     currentChunkIdx = 0;
     showVoiceoverChunk(voChunks[0]);
