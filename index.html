@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3D NVMe SSD — ভয়েস টাইমিং সিঙ্ক ও মাউস ক্লিক ON/OFF</title>
+  <title>3D NVMe SSD — ভয়েস 4.5s অফসেট ও টাচ Play/Pause</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@600;700&display=swap" rel="stylesheet">
@@ -50,7 +50,7 @@
       }
     }
 
-    /* একদম উপরে প্রতিটি সিনের টাইমকোড ও মাউস ক্লিক ON/OFF স্ট্যাটাস */
+    /* একদম উপরে প্রতিটি সিনের টাইমকোড ও প্লে/পজ স্ট্যাটাস */
     #top-hud-bar {
       position: absolute;
       top: 12px;
@@ -76,14 +76,14 @@
       white-space: nowrap;
     }
 
-    .hud-pill.click-on {
+    .hud-pill.state-playing {
       border-color: rgba(74, 222, 128, 0.65);
       color: #86efac;
     }
 
-    .hud-pill.click-off {
-      border-color: rgba(248, 113, 113, 0.65);
-      color: #fca5a5;
+    .hud-pill.state-paused {
+      border-color: rgba(251, 191, 36, 0.7);
+      color: #fde047;
     }
 
     #canvas-container {
@@ -390,8 +390,8 @@
 
   <div id="reel-stage">
     <div id="top-hud-bar">
-      <div id="scene-timecode-display" class="hud-pill">সিন ১/৭ • 00:00.0 [00:00.0 - 00:02.5]</div>
-      <div id="mouse-click-status" class="hud-pill click-on">মাউস ক্লিক: ON</div>
+      <div id="scene-timecode-display" class="hud-pill">সিন ১/৭ • 00:00.0 [00:00.0 - 00:03.9]</div>
+      <div id="play-pause-status" class="hud-pill state-playing">চালু (টাচে পজ)</div>
     </div>
     <div id="scene-title-wrap"></div>
     <div id="canvas-container"></div>
@@ -405,12 +405,49 @@
   <script>
     let audioCtx = null;
     const SOUND_BOOST = 1.2;
+    const VOICE_START_OFFSET = 4.5; // অডিও ফাইলের শুরুর ৪.৫ সেকেন্ড পেছনে নিয়ে শুরু
     const voiceAudio = document.getElementById('voice-audio');
+    let isPlaying = true;
 
-    function playVoiceFile(resetTime = false) {
+    const statusBadgeEl = document.getElementById('play-pause-status');
+    const timecodeDisplayEl = document.getElementById('scene-timecode-display');
+
+    function updatePlayStatusUI() {
+      if (!statusBadgeEl) return;
+      if (isPlaying) {
+        statusBadgeEl.textContent = 'চালু (টাচে পজ)';
+        statusBadgeEl.className = 'hud-pill state-playing';
+      } else {
+        statusBadgeEl.textContent = 'পজ (টাচে শুরু)';
+        statusBadgeEl.className = 'hud-pill state-paused';
+      }
+    }
+
+    function applyVoiceOffset() {
       if (!voiceAudio) return;
       try {
-        if (resetTime) voiceAudio.currentTime = 0;
+        if (Number.isFinite(voiceAudio.duration) && voiceAudio.duration > VOICE_START_OFFSET) {
+          voiceAudio.currentTime = VOICE_START_OFFSET;
+        } else {
+          voiceAudio.currentTime = VOICE_START_OFFSET;
+        }
+      } catch (e) {}
+    }
+
+    if (voiceAudio) {
+      voiceAudio.addEventListener('loadedmetadata', () => {
+        if (voiceAudio.currentTime < VOICE_START_OFFSET) {
+          applyVoiceOffset();
+        }
+      });
+    }
+
+    function playVoiceFromOffset(resetToOffset = false) {
+      if (!voiceAudio || !isPlaying) return;
+      try {
+        if (resetToOffset) {
+          applyVoiceOffset();
+        }
         const p = voiceAudio.play();
         if (p && p.catch) p.catch(() => {});
       } catch (e) {}
@@ -427,6 +464,7 @@
     }
 
     function playZoomSound(type = 'in') {
+      if (!isPlaying) return;
       try {
         ensureAudio();
         const now = audioCtx.currentTime;
@@ -498,19 +536,17 @@
       } catch (e) {}
     }
 
-    let mouseClickEnabled = true;
-    const clickStatusEl = document.getElementById('mouse-click-status');
-    const timecodeDisplayEl = document.getElementById('scene-timecode-display');
-
-    function updateClickStatusUI() {
-      if (!clickStatusEl) return;
-      clickStatusEl.textContent = `মাউস ক্লিক: ${mouseClickEnabled ? 'ON' : 'OFF'}`;
-      clickStatusEl.className = `hud-pill ${mouseClickEnabled ? 'click-on' : 'click-off'}`;
-    }
-
-    function toggleMouseClickMode() {
-      mouseClickEnabled = !mouseClickEnabled;
-      updateClickStatusUI();
+    function togglePlayPause() {
+      isPlaying = !isPlaying;
+      updatePlayStatusUI();
+      if (isPlaying) {
+        ensureAudio();
+        playVoiceFromOffset(false);
+      } else {
+        try {
+          if (voiceAudio) voiceAudio.pause();
+        } catch (e) {}
+      }
     }
 
     function formatTimecode(sec) {
@@ -522,12 +558,6 @@
       return `${String(mins).padStart(2, '0')}:${String(whole).padStart(2, '0')}.${tenths}`;
     }
 
-    window.addEventListener('pointerdown', () => {
-      ensureAudio();
-      playVoiceFile(false);
-    }, { once: true });
-
-    // ভয়েস ২.৫ সেকেন্ড পরে শুরু হয় ধরে প্রতিটি সিনের টাইমিং ও ভয়েসওভার
     const SCENES = [
       {
         id: 'overview',
@@ -536,9 +566,8 @@
         zoomType: 'out',
         camPos: [9.8, 7.4, 10.4],
         target: [0, 0, 0],
-        duration: 2.5,
         headline: 'সুপারফাস্ট স্টোরেজ প্রযুক্তি NVMe SSD',
-        voiceover: ''
+        voiceover: 'সাধারণ হার্ডড্রাইভের চেয়ে কয়েকগুণ দ্রুতগতির স্টোরেজ SSD'
       },
       {
         id: 'connector',
@@ -547,10 +576,9 @@
         zoomType: 'in',
         camPos: [-3.5, 1.9, 2.7],
         target: [-2.22, 0.08, 0.05],
-        duration: 4.6,
         title: 'M.2 গোল্ড কানেক্টর পিন',
         headline: 'হাই-স্পিড ডেটা ট্রান্সফার গোল্ড কানেক্টর',
-        voiceover: 'সাধারণ হার্ডড্রাইভের চেয়ে কয়েকগুণ দ্রুতগতির স্টোরেজ SSD'
+        voiceover: 'গোল্ড কানেক্টর পিন মাদারবোর্ডে যুক্ত হয়ে দ্রুত ডেটা পাঠায়'
       },
       {
         id: 'heatsink',
@@ -559,10 +587,9 @@
         zoomType: 'in',
         camPos: [2.4, 3.0, 3.5],
         target: [0.15, 0.36, 0.1],
-        duration: 4.6,
         title: 'CNC অ্যালুমিনিয়াম হিটসিঙ্ক',
         headline: 'উন্নত তাপ নিয়ন্ত্রণ অ্যালুমিনিয়াম হিটসিঙ্ক',
-        voiceover: 'গোল্ড কানেক্টর পিন মাদারবোর্ডে যুক্ত হয়ে দ্রুত ডেটা পাঠায়'
+        voiceover: 'অ্যালুমিনিয়াম হিটসিঙ্ক অতিরিক্ত তাপ কমিয়ে গতি স্থির রাখে'
       },
       {
         id: 'controller',
@@ -571,10 +598,9 @@
         zoomType: 'in',
         camPos: [-1.95, 2.35, 2.65],
         target: [-1.12, 0.22, -0.02],
-        duration: 4.6,
         title: 'প্রাইমারি কন্ট্রোলার চিপ',
         headline: 'স্মার্ট ডেটা প্রসেসিং কন্ট্রোলার চিপ',
-        voiceover: 'অ্যালুমিনিয়াম হিটসিঙ্ক অতিরিক্ত তাপ কমিয়ে গতি স্থির রাখে'
+        voiceover: 'কন্ট্রোলার চিপ সব ফাইল রিড রাইট নিয়ন্ত্রণ করে'
       },
       {
         id: 'dram',
@@ -583,10 +609,9 @@
         zoomType: 'in',
         camPos: [0.45, 2.2, 2.5],
         target: [-0.22, 0.22, 0.22],
-        duration: 4.6,
         title: 'DRAM ক্যাশ মেমোরি',
         headline: 'তাৎক্ষণিক ফাইল অ্যাক্সেস ক্যাশ মেমোরি',
-        voiceover: 'কন্ট্রোলার চিপ সব ফাইল রিড রাইট নিয়ন্ত্রণ করে'
+        voiceover: 'এবং DRAM ক্যাশ দ্রুত ফাইল খুঁজে গতি বাড়ায়'
       },
       {
         id: 'nand',
@@ -595,10 +620,9 @@
         zoomType: 'in',
         camPos: [3.05, 2.45, 2.85],
         target: [1.22, 0.22, 0],
-        duration: 4.6,
         title: '3D NAND ফ্ল্যাশ স্টোরেজ',
         headline: 'বৃহৎ ও নিরাপদ ফ্ল্যাশ স্টোরেজ',
-        voiceover: 'এবং DRAM ক্যাশ দ্রুত ফাইল খুঁজে গতি বাড়ায়'
+        voiceover: '3D NAND চিপে সব ফাইল নিরাপদে জমা থাকে'
       },
       {
         id: 'exploded_all',
@@ -607,9 +631,8 @@
         zoomType: 'out',
         camPos: [9.6, 7.6, 10.1],
         target: [0, 0.22, 0],
-        duration: 4.5,
         headline: 'সম্পূর্ণ হার্ডওয়্যার আর্কিটেকচার এক্সপ্লোডেড ভিউ',
-        voiceover: '3D NAND চিপে সব ফাইল নিরাপদে জমা থাকে এবং সব চিপ মিলে সম্পূর্ণ SSD তৈরি হয়'
+        voiceover: 'সব চিপ মিলে সম্পূর্ণ SSD তৈরি হয়'
       }
     ];
 
@@ -644,13 +667,15 @@
     let voChunks = [];
     let currentChunkIdx = -1;
     let chunkTimer = 0;
-    let currentChunkDuration = 1.15;
+    const CHUNK_DURATION = 1.15;
 
     const sceneTimeRanges = [];
     (() => {
       let cursor = 0;
       SCENES.forEach(sc => {
-        const dur = sc.duration || 4.5;
+        const wCount = (sc.voiceover || '').trim().split(/\s+/).filter(Boolean).length;
+        const steps = Math.max(1, Math.ceil(wCount / 2));
+        const dur = steps * CHUNK_DURATION;
         sceneTimeRanges.push({ start: cursor, end: cursor + dur, duration: dur });
         cursor += dur;
       });
@@ -663,7 +688,7 @@
       timecodeDisplayEl.textContent = `সিন ${sceneIdx + 1}/${SCENES.length} • ${formatTimecode(nowSec)} [${formatTimecode(range.start)} - ${formatTimecode(range.end)}]`;
     }
 
-    function setVoiceoverChunks(sentence, sceneDur) {
+    function setVoiceoverChunks(sentence) {
       const words = (sentence || '').trim().split(/\s+/).filter(Boolean);
       voChunks = [];
       for (let i = 0; i < words.length; i += 2) {
@@ -672,9 +697,8 @@
       if (!voChunks.length) {
         voChunks = [[]];
       }
-      currentChunkDuration = sceneDur / voChunks.length;
       currentChunkIdx = -1;
-      chunkTimer = currentChunkDuration;
+      chunkTimer = CHUNK_DURATION;
     }
 
     function showVoiceoverChunk(pairWords) {
@@ -978,7 +1002,6 @@
       `;
       el.addEventListener('click', (ev) => {
         ev.stopPropagation();
-        if (!mouseClickEnabled) return;
         goToScene(index);
         currentChunkIdx = 0;
         showVoiceoverChunk(voChunks[0]);
@@ -1012,7 +1035,7 @@
       isTransitioning = true;
 
       renderSceneHeadline(sc.headline);
-      setVoiceoverChunks(sc.voiceover, sc.duration || 4.5);
+      setVoiceoverChunks(sc.voiceover);
       updateTopTimecode(currentSceneIdx, 0);
 
       Object.keys(calloutElements).forEach(key => {
@@ -1042,14 +1065,11 @@
       const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
       if (dist > 6) return;
 
-      toggleMouseClickMode();
-      if (!mouseClickEnabled) return;
-
       updateMouseFromEvent(e);
       raycaster.setFromCamera(mouse, camera);
       const hits = raycaster.intersectObjects(interactiveMeshes, false);
 
-      if (hits.length > 0) {
+      if (hits.length > 0 && isPlaying) {
         const clickedKey = hits[0].object.userData.partKey;
         const foundIdx = SCENES.findIndex(s => s.partKey === clickedKey);
         if (foundIdx !== -1) {
@@ -1057,15 +1077,14 @@
           currentChunkIdx = 0;
           showVoiceoverChunk(voChunks[0]);
           chunkTimer = 0;
+          return;
         }
       }
+
+      togglePlayPause();
     });
 
     renderer.domElement.addEventListener('pointermove', (e) => {
-      if (!mouseClickEnabled) {
-        container.style.cursor = 'grab';
-        return;
-      }
       updateMouseFromEvent(e);
       raycaster.setFromCamera(mouse, camera);
       const hits = raycaster.intersectObjects(interactiveMeshes, false);
@@ -1098,68 +1117,71 @@
 
     function animate() {
       requestAnimationFrame(animate);
-      const delta = clock.getDelta();
+      const delta = isPlaying ? clock.getDelta() : (clock.getDelta(), 0);
       const elapsed = clock.getElapsedTime();
-      sceneElapsed += delta;
 
-      nanoGlowHaloMat.opacity = 0.24 + Math.sin(elapsed * 8.0) * 0.22;
-      nanoTraceMat.opacity = 0.48 + Math.sin(elapsed * 6.5) * 0.22;
+      if (isPlaying) {
+        sceneElapsed += delta;
 
-      nanoPulses.forEach(p => {
-        const travel = ((elapsed * p.speed + p.offset) % 3.2) - 1.5;
-        p.mesh.position.x = travel;
-        p.mesh.position.z = p.baseZ + Math.sin(elapsed * 7.0 + p.offset) * 0.018;
-      });
+        nanoGlowHaloMat.opacity = 0.24 + Math.sin(elapsed * 8.0) * 0.22;
+        nanoTraceMat.opacity = 0.48 + Math.sin(elapsed * 6.5) * 0.22;
 
-      nanoContacts.forEach(c => {
-        c.halo.position.x = c.baseX + Math.sin(elapsed * 8.5 + c.phase) * 0.014;
-      });
+        nanoPulses.forEach(p => {
+          const travel = ((elapsed * p.speed + p.offset) % 3.2) - 1.5;
+          p.mesh.position.x = travel;
+          p.mesh.position.z = p.baseZ + Math.sin(elapsed * 7.0 + p.offset) * 0.018;
+        });
 
-      const borderPulse = 1.0 + Math.sin(elapsed * 7.5) * 0.035;
-      ctrlNanoGlow.scale.set(borderPulse, 1, borderPulse);
-      dramNanoGlow.scale.set(borderPulse, 1, borderPulse);
+        nanoContacts.forEach(c => {
+          c.halo.position.x = c.baseX + Math.sin(elapsed * 8.5 + c.phase) * 0.014;
+        });
 
-      updateTopTimecode(currentSceneIdx, sceneElapsed);
+        const borderPulse = 1.0 + Math.sin(elapsed * 7.5) * 0.035;
+        ctrlNanoGlow.scale.set(borderPulse, 1, borderPulse);
+        dramNanoGlow.scale.set(borderPulse, 1, borderPulse);
 
-      chunkTimer += delta;
-      if (chunkTimer >= currentChunkDuration) {
-        chunkTimer = 0;
-        currentChunkIdx += 1;
-        if (currentChunkIdx < voChunks.length) {
-          showVoiceoverChunk(voChunks[currentChunkIdx]);
-        } else {
-          const nextIdx = (currentSceneIdx + 1) % SCENES.length;
-          goToScene(nextIdx);
-          currentChunkIdx = 0;
-          showVoiceoverChunk(voChunks[0]);
-          if (nextIdx === 0) {
-            playVoiceFile(true);
+        updateTopTimecode(currentSceneIdx, sceneElapsed);
+
+        chunkTimer += delta;
+        if (chunkTimer >= CHUNK_DURATION) {
+          chunkTimer = 0;
+          currentChunkIdx += 1;
+          if (currentChunkIdx < voChunks.length) {
+            showVoiceoverChunk(voChunks[currentChunkIdx]);
+          } else {
+            const nextIdx = (currentSceneIdx + 1) % SCENES.length;
+            goToScene(nextIdx);
+            currentChunkIdx = 0;
+            showVoiceoverChunk(voChunks[0]);
+            if (nextIdx === 0) {
+              playVoiceFromOffset(true);
+            }
           }
         }
-      }
 
-      const targetHsY = isExploded ? 0.85 : 0.0;
-      const targetPcbY = isExploded ? 0.2 : 0.0;
-      const targetBpY = isExploded ? -0.4 : 0.0;
+        const targetHsY = isExploded ? 0.85 : 0.0;
+        const targetPcbY = isExploded ? 0.2 : 0.0;
+        const targetBpY = isExploded ? -0.4 : 0.0;
 
-      heatsinkGroup.position.y += (targetHsY - heatsinkGroup.position.y) * 0.08;
-      pcbGroup.position.y += (targetPcbY - pcbGroup.position.y) * 0.08;
-      backplateGroup.position.y += (targetBpY - backplateGroup.position.y) * 0.08;
+        heatsinkGroup.position.y += (targetHsY - heatsinkGroup.position.y) * 0.08;
+        pcbGroup.position.y += (targetPcbY - pcbGroup.position.y) * 0.08;
+        backplateGroup.position.y += (targetBpY - backplateGroup.position.y) * 0.08;
 
-      if (isTransitioning) {
-        camera.position.lerp(desiredCamPos, 0.055);
-        controls.target.lerp(desiredTarget, 0.065);
+        if (isTransitioning) {
+          camera.position.lerp(desiredCamPos, 0.055);
+          controls.target.lerp(desiredTarget, 0.065);
 
-        const angle = 0.0028;
-        const offset = camera.position.clone().sub(controls.target);
-        const cosA = Math.cos(angle);
-        const sinA = Math.sin(angle);
-        const nx = offset.x * cosA - offset.z * sinA;
-        const nz = offset.x * sinA + offset.z * cosA;
-        offset.x = nx;
-        offset.z = nz;
-        camera.position.copy(controls.target).add(offset);
-        desiredCamPos.copy(camera.position);
+          const angle = 0.0028;
+          const offset = camera.position.clone().sub(controls.target);
+          const cosA = Math.cos(angle);
+          const sinA = Math.sin(angle);
+          const nx = offset.x * cosA - offset.z * sinA;
+          const nz = offset.x * sinA + offset.z * cosA;
+          offset.x = nx;
+          offset.z = nz;
+          camera.position.copy(controls.target).add(offset);
+          desiredCamPos.copy(camera.position);
+        }
       }
 
       controls.update();
@@ -1174,13 +1196,13 @@
       renderer.setSize(width, height);
     });
 
-    updateClickStatusUI();
+    updatePlayStatusUI();
     goToScene(0);
     currentChunkIdx = 0;
     showVoiceoverChunk(voChunks[0]);
     chunkTimer = 0;
     camera.position.copy(desiredCamPos);
-    playVoiceFile(true);
+    playVoiceFromOffset(true);
     animate();
   </script>
 </body>
