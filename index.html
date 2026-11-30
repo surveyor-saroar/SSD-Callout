@@ -1,20 +1,16 @@
-<!DOCTYPE html>
-<html lang="bn">
-<head>
-  <meta charset="UTF-8" />
+TF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3D আইসোমেট্রিক NVMe SSD অ্যানিমেশন</title>
+  <title>3D আইসোমেট্রিক NVMe SSD — নানো গ্লো এডিশন</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&family=Orbitron:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-dark: #060a11;
-      --panel-bg: rgba(10, 17, 28, 0.78);
-      --border-glow: rgba(0, 229, 255, 0.28);
-      --cyan: #00e5ff;
-      --gold: #ffbe3b;
-      --text-main: #f0f6fc;
+      --bg-dark: #05080f;
+      --panel-bg: rgba(10, 15, 24, 0.86);
+      --border-subtle: rgba(148, 163, 184, 0.22);
+      --nano-cyan: #00f0ff;
+      --text-main: #f1f5f9;
       --text-muted: #94a3b8;
     }
 
@@ -26,7 +22,7 @@
     }
 
     body {
-      background: radial-gradient(circle at 50% 48%, #0e1829 0%, var(--bg-dark) 78%);
+      background: #060a12;
       color: var(--text-main);
       font-family: 'Hind Siliguri', sans-serif;
       overflow: hidden;
@@ -45,19 +41,19 @@
       cursor: grabbing;
     }
 
-    /* ফুল-স্কিল ঝাপসা 2/2 ইঞ্জিনিয়ারিং গ্রাফ গ্রিড */
+    /* ৫০% বেশি ঝাপসা 2/2 ইঞ্জিনিয়ারিং গ্রাফ গ্রিড */
     .grid-overlay {
       position: fixed;
       inset: 0;
       background-image:
-        linear-gradient(rgba(0, 229, 255, 0.022) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0, 229, 255, 0.022) 1px, transparent 1px),
-        linear-gradient(rgba(0, 229, 255, 0.011) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0, 229, 255, 0.011) 1px, transparent 1px);
+        linear-gradient(rgba(148, 163, 184, 0.022) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.022) 1px, transparent 1px),
+        linear-gradient(rgba(148, 163, 184, 0.011) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.011) 1px, transparent 1px);
       background-size: 80px 80px, 80px 80px, 40px 40px, 40px 40px;
       pointer-events: none;
       z-index: 0;
-      filter: blur(0.45px);
+      filter: blur(0.85px);
     }
 
     /* টপ হেডার বার */
@@ -75,11 +71,10 @@
 
     .title-card {
       background: var(--panel-bg);
-      border: 1px solid var(--border-glow);
-      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(8px);
       padding: 11px 18px;
-      border-left: 3px solid var(--cyan);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      border-left: 3px solid var(--nano-cyan);
     }
 
     .title-card h1 {
@@ -102,7 +97,7 @@
 
     .btn-hud {
       background: var(--panel-bg);
-      border: 1px solid var(--border-glow);
+      border: 1px solid var(--border-subtle);
       color: var(--text-main);
       font-family: 'Hind Siliguri', sans-serif;
       font-size: 13.5px;
@@ -110,22 +105,21 @@
       padding: 8px 14px;
       cursor: pointer;
       backdrop-filter: blur(8px);
-      transition: all 0.25s ease;
+      transition: all 0.2s ease;
       display: flex;
       align-items: center;
       gap: 6px;
     }
 
     .btn-hud:hover {
-      border-color: var(--cyan);
-      background: rgba(0, 229, 255, 0.14);
-      transform: translateY(-1px);
+      border-color: var(--nano-cyan);
+      background: rgba(0, 240, 255, 0.1);
     }
 
     .btn-hud.active {
-      background: rgba(0, 229, 255, 0.2);
-      border-color: var(--cyan);
-      color: var(--cyan);
+      background: rgba(0, 240, 255, 0.14);
+      border-color: var(--nano-cyan);
+      color: var(--nano-cyan);
     }
 
     /* HUD কলআউট ওভারলে লেয়ার */
@@ -148,16 +142,16 @@
       opacity: 1;
     }
 
-    /* বর্গাকার অ্যাঙ্কর পয়েন্ট */
+    /* নানো গ্লো যুক্ত বর্গাকার অ্যাঙ্কর পয়েন্ট */
     .anchor-square {
       position: absolute;
       left: -6px;
       top: -6px;
       width: 12px;
       height: 12px;
-      border: 2px solid #ffffff;
-      background: rgba(0, 229, 255, 0.28);
-      box-shadow: 0 0 12px var(--cyan);
+      border: 2px solid var(--nano-cyan);
+      background: rgba(0, 240, 255, 0.35);
+      box-shadow: 0 0 12px var(--nano-cyan), 0 0 22px rgba(0, 240, 255, 0.6);
     }
 
     .anchor-square::after {
@@ -165,11 +159,11 @@
       position: absolute;
       inset: 2px;
       background: #ffffff;
-      animation: pulseDot 1.4s infinite ease-in-out;
+      animation: pulseDot 1.3s infinite ease-in-out;
     }
 
     @keyframes pulseDot {
-      0%, 100% { transform: scale(0.7); opacity: 0.7; }
+      0%, 100% { transform: scale(0.75); opacity: 0.8; }
       50% { transform: scale(1.15); opacity: 1; }
     }
 
@@ -186,46 +180,44 @@
 
     .leader-line {
       fill: none;
-      stroke: #ffffff;
-      stroke-width: 1.8;
+      stroke: #e2e8f0;
+      stroke-width: 1.7;
       stroke-dasharray: 140;
       stroke-dashoffset: 140;
       transition: stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-      filter: drop-shadow(0 0 4px rgba(0, 229, 255, 0.65));
     }
 
     .callout-item.visible .leader-line {
       stroke-dashoffset: 0;
     }
 
-    /* মিনিমাল পরিচ্ছন্ন কলআউট বক্স (শুধুমাত্র মেইন টাইটেল) */
+    /* মিনিমাল পরিচ্ছন্ন কলআউট বক্স */
     .callout-box {
       position: relative;
       margin-left: 72px;
       margin-top: -86px;
-      background: rgba(8, 14, 24, 0.88);
-      border: 1px solid rgba(255, 255, 255, 0.55);
+      background: rgba(9, 14, 23, 0.92);
+      border: 1px solid rgba(226, 232, 240, 0.45);
       padding: 9px 16px;
       backdrop-filter: blur(8px);
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
       white-space: nowrap;
-      transition: border-color 0.25s, transform 0.25s;
+      transition: border-color 0.2s, transform 0.2s;
     }
 
     .callout-item:hover .callout-box {
-      border-color: var(--cyan);
-      transform: scale(1.04);
+      border-color: var(--nano-cyan);
+      transform: scale(1.03);
     }
 
-    /* কর্নার ব্র্যাকেট অ্যাকসেন্ট */
     .callout-box::before,
     .callout-box::after {
       content: '';
       position: absolute;
       width: 10px;
       height: 10px;
-      border-color: var(--cyan);
+      border-color: var(--nano-cyan);
       border-style: solid;
+      box-shadow: 0 0 8px rgba(0, 240, 255, 0.5);
     }
 
     .callout-box::before {
@@ -243,7 +235,7 @@
     .callout-title {
       font-size: 16px;
       font-weight: 700;
-      color: #ffffff;
+      color: #f8fafc;
       letter-spacing: 0.3px;
     }
 
@@ -259,44 +251,42 @@
       justify-content: center;
       gap: 8px;
       background: var(--panel-bg);
-      border: 1px solid var(--border-glow);
+      border: 1px solid var(--border-subtle);
       padding: 8px 12px;
-      backdrop-filter: blur(12px);
+      backdrop-filter: blur(10px);
       max-width: 95vw;
     }
 
     .scene-btn {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       color: var(--text-muted);
       font-family: 'Hind Siliguri', sans-serif;
       font-size: 13px;
       font-weight: 600;
       padding: 6px 12px;
       cursor: pointer;
-      transition: all 0.25s ease;
+      transition: all 0.2s ease;
     }
 
     .scene-btn:hover {
       color: #ffffff;
-      border-color: rgba(0, 229, 255, 0.5);
+      border-color: rgba(0, 240, 255, 0.45);
     }
 
     .scene-btn.active {
-      background: var(--cyan);
-      color: #05101a;
-      border-color: var(--cyan);
+      background: var(--nano-cyan);
+      color: #041019;
+      border-color: var(--nano-cyan);
       font-weight: 700;
-      box-shadow: 0 0 15px rgba(0, 229, 255, 0.45);
     }
 
-    /* প্রোগ্রেস বার */
     .auto-progress {
       position: fixed;
       bottom: 0;
       left: 0;
       height: 3px;
-      background: linear-gradient(90deg, var(--cyan), var(--gold));
+      background: var(--nano-cyan);
       width: 0%;
       z-index: 12;
       transition: width 0.1s linear;
@@ -317,8 +307,8 @@
   <!-- হেডার -->
   <header class="hud-header">
     <div class="title-card">
-      <h1>NVMe M.2 SSD — ৩ডি আইসোমেট্রিক ভিউ</h1>
-      <p>হালকা রোটেশন ও জুম-ইন/আউট চলছে • যেকোনো অংশে ক্লিক করুন বা মাউস ড্র্যাগ করে ঘোরান</p>
+      <h1>NVMe M.2 SSD — ৩ডি নানো গ্লো ভিউ</h1>
+      <p>অতিরিক্ত আলো মুক্ত ম্যাট বডি ও নানো গ্লো সার্কিট • ক্লিক করে জুম করুন বা ড্র্যাগ করে ঘোরান</p>
     </div>
     <div class="status-controls">
       <button id="btn-sound" class="btn-hud active">🔊 সাউন্ড: চালু</button>
@@ -339,7 +329,7 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 
   <script>
-    // ১. উন্নত Web Audio API সাউন্ড সিন্থেসাইজার (জুম-ইন ও জুম-আউটের জন্য আলাদা স্পষ্ট সাউন্ড)
+    // ১. Web Audio API সাউন্ড সিন্থেসাইজার (জুম-ইন ও জুম-আউট সাউন্ড)
     let audioCtx = null;
     let isSoundEnabled = true;
 
@@ -359,7 +349,6 @@
         ensureAudio();
         const now = audioCtx.currentTime;
 
-        // ১) মেইন টোনাল সুইশ অসিলেটর
         const osc1 = audioCtx.createOscillator();
         const osc2 = audioCtx.createOscillator();
         const filter = audioCtx.createBiquadFilter();
@@ -369,7 +358,6 @@
         filter.Q.value = 2.4;
 
         if (type === 'in') {
-          // জুম-ইন: নিচ থেকে ওপরে উঠা গভীর ও স্পষ্ট ফিউচারিস্টিক সুইশ
           osc1.type = 'sawtooth';
           osc2.type = 'sine';
           osc1.frequency.setValueAtTime(110, now);
@@ -381,7 +369,6 @@
           filter.frequency.setValueAtTime(280, now);
           filter.frequency.exponentialRampToValueAtTime(2200, now + 0.55);
         } else {
-          // জুম-আউট: ওপর থেকে নিচে নেমে আসা প্রশস্ত রিভার্স সুইশ
           osc1.type = 'triangle';
           osc2.type = 'sine';
           osc1.frequency.setValueAtTime(560, now);
@@ -394,7 +381,6 @@
           filter.frequency.exponentialRampToValueAtTime(240, now + 0.65);
         }
 
-        // ভলিউম এনভেলপ (আরও স্পষ্ট ও জোরালো আউটপুট)
         gain.gain.setValueAtTime(0.001, now);
         gain.gain.linearRampToValueAtTime(0.32, now + 0.12);
         gain.gain.exponentialRampToValueAtTime(0.001, now + (type === 'in' ? 0.62 : 0.72));
@@ -409,7 +395,6 @@
         osc1.stop(now + 0.75);
         osc2.stop(now + 0.75);
 
-        // ২) সূক্ষ্ম ডিজিটাল লক-অন চিপ সাউন্ড (জুম-ইন শেষের দিকে)
         if (type === 'in') {
           const pingOsc = audioCtx.createOscillator();
           const pingGain = audioCtx.createGain();
@@ -429,10 +414,9 @@
       } catch (e) {}
     }
 
-    // প্রথম ইউজার ইন্টারঅ্যাকশনে অডিও আনলক করা
     window.addEventListener('pointerdown', () => ensureAudio(), { once: true });
 
-    // ২. সিন এবং মিনিমাল বাংলা টাইটেল ডেটা (বর্ধিত জুম-ইন এবং প্রশস্ত জুম-আউটসহ)
+    // ২. সিন এবং মিনিমাল বাংলা টাইটেল ডেটা
     const SCENES = [
       {
         id: 'overview',
@@ -522,50 +506,38 @@
     controls.minDistance = 1.4;
     controls.maxDistance = 14;
 
-    // লাইটিং সেটআপ
-    const ambientLight = new THREE.AmbientLight(0xdbeafe, 0.68);
-    scene.add(ambientLight);
+    // অতিরিক্ত সব লাইট (Directional, Point, Rim) বাদ দিয়ে শুধু সমতল অ্যাম্বিয়েন্ট লাইট রাখা হয়েছে
+    const flatAmbientLight = new THREE.AmbientLight(0xffffff, 1.0);
+    scene.add(flatAmbientLight);
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.15);
-    keyLight.position.set(6, 10, 7);
-    scene.add(keyLight);
-
-    const rimLight = new THREE.DirectionalLight(0x00e5ff, 0.72);
-    rimLight.position.set(-7, 4, -5);
-    scene.add(rimLight);
-
-    const goldFill = new THREE.PointLight(0xffbe3b, 0.5, 10);
-    goldFill.position.set(-3, 1.5, 2.5);
-    scene.add(goldFill);
-
-    // ৪. ফুল-স্কিল ঝাপসা 2/2 স্কেলের ৩ডি ইঞ্জিনিয়ারিং গ্রাফ ফ্লোর
+    // ৪. ঝাপসা 2/2 স্কেলের ৩ডি গ্রাফ ফ্লোর
     const floorGroup = new THREE.Group();
     floorGroup.position.y = -1.15;
 
-    const majorGrid = new THREE.GridHelper(32, 16, 0x00e5ff, 0x00e5ff);
-    majorGrid.material.opacity = 0.045;
+    const majorGrid = new THREE.GridHelper(32, 16, 0x94a3b8, 0x94a3b8);
+    majorGrid.material.opacity = 0.025;
     majorGrid.material.transparent = true;
     floorGroup.add(majorGrid);
 
-    const minorGrid = new THREE.GridHelper(32, 32, 0x38bdf8, 0x38bdf8);
-    minorGrid.material.opacity = 0.022;
+    const minorGrid = new THREE.GridHelper(32, 32, 0x94a3b8, 0x94a3b8);
+    minorGrid.material.opacity = 0.012;
     minorGrid.material.transparent = true;
     floorGroup.add(minorGrid);
 
     scene.add(floorGroup);
 
-    // ৫. ৩ডি আইসোমেট্রিক NVMe SSD মডেল ও পরিমিত নানো ডিটেইল
+    // ৫. ৩ডি NVMe SSD মডেল (সম্পূর্ণ ম্যাট বডি + উজ্জ্বল নানো গ্লো উপাদানসমূহ)
     const ssdGroup = new THREE.Group();
     scene.add(ssdGroup);
 
     const interactiveMeshes = [];
     const anchorObjects = {};
 
-    // (ক) নিচের অ্যালুমিনিয়াম ব্যাকপ্লেট
+    // (ক) নিচের ম্যাট ব্যাকপ্লেট (কোনো ধাতব গ্লেয়ার নেই)
     const backplateGroup = new THREE.Group();
     const backplateMesh = new THREE.Mesh(
       new THREE.BoxGeometry(4.5, 0.08, 1.45),
-      new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.85, roughness: 0.28 })
+      new THREE.MeshLambertMaterial({ color: 0x182232 })
     );
     backplateGroup.add(backplateMesh);
     ssdGroup.add(backplateGroup);
@@ -574,53 +546,68 @@
     const pcbGroup = new THREE.Group();
     const pcbMesh = new THREE.Mesh(
       new THREE.BoxGeometry(4.35, 0.07, 1.38),
-      new THREE.MeshStandardMaterial({ color: 0x09131f, metalness: 0.3, roughness: 0.55 })
+      new THREE.MeshLambertMaterial({ color: 0x0b121e })
     );
     pcbMesh.position.y = 0.1;
     pcbGroup.add(pcbMesh);
 
-    // সূক্ষ্ম সার্কিট ট্রেস লাইন
-    const traceMat = new THREE.MeshBasicMaterial({ color: 0x00e5ff, transparent: true, opacity: 0.28 });
+    // নানো গ্লো মেটেরিয়ালসমূহ (সেলফ-ইলুমিনেটেড নানো সার্কিট, পালস ও নোড)
+    const nanoGlowCoreMat = new THREE.MeshBasicMaterial({
+      color: 0x00f0ff,
+      transparent: true,
+      opacity: 0.95
+    });
+    const nanoGlowHaloMat = new THREE.MeshBasicMaterial({
+      color: 0x00f0ff,
+      transparent: true,
+      opacity: 0.35
+    });
+    const nanoTraceMat = new THREE.MeshBasicMaterial({
+      color: 0x00f0ff,
+      transparent: true,
+      opacity: 0.55
+    });
+
+    // ১) নানো গ্লো সার্কিট ট্রেস লাইন
     for (let i = -0.44; i <= 0.44; i += 0.22) {
-      const trace = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.004, 0.012), traceMat);
+      const trace = new THREE.Mesh(new THREE.BoxGeometry(3.55, 0.005, 0.014), nanoTraceMat);
       trace.position.set(0.1, 0.138, i);
       pcbGroup.add(trace);
     }
 
-    // প্রথম সিনের মতো পরিমিত নানো কন্টাক্ট বিন্দু ও পালস কণা (সব সিনে সমান অনুপাতে থাকবে)
+    // ২) সচল নানো ডেটা-পালস গ্লো কণা (কোর + আউটার গ্লো হ্যালোসহ)
     const nanoPulses = [];
-    const pulseMat = new THREE.MeshBasicMaterial({ color: 0x00e5ff, transparent: true, opacity: 0.85 });
     [-0.22, 0, 0.22].forEach((zPos, idx) => {
-      const pulse = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.01, 0.022), pulseMat);
-      pulse.position.set(-1.5 + idx * 0.9, 0.142, zPos);
-      pcbGroup.add(pulse);
-      nanoPulses.push({ mesh: pulse, speed: 0.9 + idx * 0.2, offset: idx * 1.1 });
+      const pulseWrap = new THREE.Group();
+      const core = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.012, 0.022), nanoGlowCoreMat);
+      const halo = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.018, 0.048), nanoGlowHaloMat);
+      pulseWrap.add(core);
+      pulseWrap.add(halo);
+      pulseWrap.position.set(-1.5 + idx * 0.9, 0.144, zPos);
+      pcbGroup.add(pulseWrap);
+      nanoPulses.push({ mesh: pulseWrap, speed: 0.95 + idx * 0.2, offset: idx * 1.1 });
     });
 
-    // M.2 গোল্ড কানেক্টর পিন
+    // ৩) M.2 গোল্ড কানেক্টর পিন + প্রতিটি পিনে নানো গ্লো কন্টাক্ট
     const connectorGroup = new THREE.Group();
-    const goldMat = new THREE.MeshStandardMaterial({
-      color: 0xffbe3b,
-      metalness: 0.92,
-      roughness: 0.18,
-      emissive: 0x332000
-    });
+    const matteGoldMat = new THREE.MeshLambertMaterial({ color: 0xd49b27 });
 
     for (let z = -0.58; z <= 0.58; z += 0.08) {
       if (z > 0.22 && z < 0.38) continue;
-      const pin = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.082, 0.045), goldMat);
+      const pin = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.082, 0.045), matteGoldMat);
       pin.position.set(-2.26, 0.1, z);
       pin.userData.partKey = 'connector';
       connectorGroup.add(pin);
       interactiveMeshes.push(pin);
 
-      // প্রথম সিনের মতো সূক্ষ্ম নানো কন্টাক্ট ডট
-      const nanoContact = new THREE.Mesh(
-        new THREE.BoxGeometry(0.035, 0.086, 0.022),
-        new THREE.MeshBasicMaterial({ color: 0x00e5ff, transparent: true, opacity: 0.65 })
-      );
+      // নানো গ্লো কন্টাক্ট বিন্দু ও হ্যালো
+      const nanoContact = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.088, 0.024), nanoGlowCoreMat);
       nanoContact.position.set(-2.06, 0.102, z);
       connectorGroup.add(nanoContact);
+
+      const nanoContactHalo = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.094, 0.044), nanoGlowHaloMat);
+      nanoContactHalo.position.set(-2.06, 0.102, z);
+      connectorGroup.add(nanoContactHalo);
     }
     pcbGroup.add(connectorGroup);
 
@@ -629,49 +616,71 @@
     pcbGroup.add(connAnchor);
     anchorObjects.connector = connAnchor;
 
-    // প্রাইমারি কন্ট্রোলার চিপ
+    // ৪) প্রাইমারি কন্ট্রোলার চিপ + চারপাশে নানো গ্লো বর্ডার রিং
     const controllerMesh = new THREE.Mesh(
       new THREE.BoxGeometry(0.72, 0.08, 0.72),
-      new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.88, roughness: 0.22 })
+      new THREE.MeshLambertMaterial({ color: 0x263244 })
     );
     controllerMesh.position.set(-1.15, 0.17, -0.05);
     controllerMesh.userData.partKey = 'controller';
     pcbGroup.add(controllerMesh);
     interactiveMeshes.push(controllerMesh);
 
+    const ctrlNanoGlow = new THREE.Mesh(
+      new THREE.BoxGeometry(0.77, 0.012, 0.77),
+      nanoGlowCoreMat
+    );
+    ctrlNanoGlow.position.set(-1.15, 0.142, -0.05);
+    pcbGroup.add(ctrlNanoGlow);
+
     const ctrlAnchor = new THREE.Object3D();
     ctrlAnchor.position.set(-1.15, 0.22, -0.05);
     pcbGroup.add(ctrlAnchor);
     anchorObjects.controller = ctrlAnchor;
 
-    // DRAM ক্যাশ চিপ
+    // ৫) DRAM ক্যাশ চিপ + নানো গ্লো আন্ডার-রিং
     const dramMesh = new THREE.Mesh(
       new THREE.BoxGeometry(0.52, 0.07, 0.42),
-      new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.6, roughness: 0.35 })
+      new THREE.MeshLambertMaterial({ color: 0x1c2738 })
     );
     dramMesh.position.set(-0.22, 0.165, 0.25);
     dramMesh.userData.partKey = 'dram';
     pcbGroup.add(dramMesh);
     interactiveMeshes.push(dramMesh);
 
+    const dramNanoGlow = new THREE.Mesh(
+      new THREE.BoxGeometry(0.56, 0.01, 0.46),
+      nanoGlowCoreMat
+    );
+    dramNanoGlow.position.set(-0.22, 0.142, 0.25);
+    pcbGroup.add(dramNanoGlow);
+
     const dramAnchor = new THREE.Object3D();
     dramAnchor.position.set(-0.22, 0.21, 0.25);
     pcbGroup.add(dramAnchor);
     anchorObjects.dram = dramAnchor;
 
-    // ডুয়াল 3D NAND ফ্ল্যাশ চিপ
-    const nandMat = new THREE.MeshStandardMaterial({ color: 0x182232, metalness: 0.55, roughness: 0.3 });
+    // ৬) ডুয়াল 3D NAND ফ্ল্যাশ চিপ + নানো গ্লো বেস লাইন
+    const nandMat = new THREE.MeshLambertMaterial({ color: 0x1c2738 });
     const nand1 = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.075, 0.98), nandMat);
     nand1.position.set(0.68, 0.17, 0);
     nand1.userData.partKey = 'nand';
     pcbGroup.add(nand1);
     interactiveMeshes.push(nand1);
 
+    const nand1Glow = new THREE.Mesh(new THREE.BoxGeometry(0.99, 0.01, 1.02), nanoTraceMat);
+    nand1Glow.position.set(0.68, 0.141, 0);
+    pcbGroup.add(nand1Glow);
+
     const nand2 = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.075, 0.98), nandMat);
     nand2.position.set(1.75, 0.17, 0);
     nand2.userData.partKey = 'nand';
     pcbGroup.add(nand2);
     interactiveMeshes.push(nand2);
+
+    const nand2Glow = new THREE.Mesh(new THREE.BoxGeometry(0.99, 0.01, 1.02), nanoTraceMat);
+    nand2Glow.position.set(1.75, 0.141, 0);
+    pcbGroup.add(nand2Glow);
 
     const nandAnchor = new THREE.Object3D();
     nandAnchor.position.set(1.22, 0.22, 0);
@@ -680,18 +689,18 @@
 
     ssdGroup.add(pcbGroup);
 
-    // (গ) উপরের CNC অ্যালুমিনিয়াম হিটসিঙ্ক লেয়ার
+    // (গ) উপরের ম্যাট CNC হিটসিঙ্ক লেয়ার + নানো গ্লো স্ট্রিপ
     const heatsinkGroup = new THREE.Group();
     const hsBase = new THREE.Mesh(
       new THREE.BoxGeometry(4.1, 0.14, 1.42),
-      new THREE.MeshStandardMaterial({ color: 0x263345, metalness: 0.85, roughness: 0.25 })
+      new THREE.MeshLambertMaterial({ color: 0x243042 })
     );
     hsBase.position.set(0.1, 0.32, 0);
     hsBase.userData.partKey = 'heatsink';
     heatsinkGroup.add(hsBase);
     interactiveMeshes.push(hsBase);
 
-    const finMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.9, roughness: 0.2 });
+    const finMat = new THREE.MeshLambertMaterial({ color: 0x38465c });
     for (let x = -1.75; x <= 1.95; x += 0.22) {
       const fin = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.14, 1.38), finMat);
       fin.position.set(x, 0.45, 0);
@@ -700,12 +709,14 @@
       interactiveMeshes.push(fin);
     }
 
-    const ledStrip = new THREE.Mesh(
-      new THREE.BoxGeometry(3.8, 0.022, 0.035),
-      new THREE.MeshBasicMaterial({ color: 0x00e5ff })
-    );
-    ledStrip.position.set(0.1, 0.39, 0.69);
-    heatsinkGroup.add(ledStrip);
+    // হিটসিঙ্কের নানো গ্লো স্ট্রিপ (কোর + হ্যালো)
+    const nanoStripCore = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.02, 0.03), nanoGlowCoreMat);
+    nanoStripCore.position.set(0.1, 0.39, 0.71);
+    heatsinkGroup.add(nanoStripCore);
+
+    const nanoStripHalo = new THREE.Mesh(new THREE.BoxGeometry(3.86, 0.045, 0.05), nanoGlowHaloMat);
+    nanoStripHalo.position.set(0.1, 0.39, 0.71);
+    heatsinkGroup.add(nanoStripHalo);
 
     const hsAnchor = new THREE.Object3D();
     hsAnchor.position.set(0.15, 0.52, 0.25);
@@ -714,7 +725,7 @@
 
     ssdGroup.add(heatsinkGroup);
 
-    // ৬. মিনিমাল কলআউট DOM তৈরি (কোনো অতিরিক্ত লেখা ছাড়া শুধু মেইন টাইটেল)
+    // ৬. মিনিমাল কলআউট DOM তৈরি
     const calloutLayer = document.getElementById('callout-layer');
     const calloutElements = {};
 
@@ -815,7 +826,6 @@
       isTransitioning = false;
     });
 
-    // ৩ডি পার্টে মাউস ক্লিক ডিটেকশন
     const raycaster = new THREE.Raycaster();
     const mouse = new THREE.Vector2();
     let pointerDownPos = { x: 0, y: 0 };
@@ -851,7 +861,6 @@
       container.style.cursor = hits.length > 0 ? 'pointer' : 'grab';
     });
 
-    // ৩ডি অ্যাঙ্কর পয়েন্টকে ২ডি স্ক্রিনে প্রজেক্ট করা
     const tempVec = new THREE.Vector3();
     function updateCalloutPositions() {
       Object.keys(anchorObjects).forEach(key => {
@@ -872,7 +881,6 @@
       });
     }
 
-    // মেইন অ্যানিমেশন লুপ
     const clock = new THREE.Clock();
 
     function animate() {
@@ -880,13 +888,13 @@
       const delta = clock.getDelta();
       const elapsed = clock.getElapsedTime();
 
-      // নানো ডেটা পালস অ্যানিমেশন
+      // নানো পালস চলাচল ও হালকা পালসিং গ্লো ইফেক্ট
+      nanoGlowHaloMat.opacity = 0.25 + Math.sin(elapsed * 4.5) * 0.14;
       nanoPulses.forEach(p => {
         const travel = ((elapsed * p.speed + p.offset) % 3.2) - 1.5;
         p.mesh.position.x = travel;
       });
 
-      // অটো সিন টাইমার ও পরের সিনে যাওয়া
       if (isAutoPlay) {
         sceneTimer += delta;
         const pct = Math.min((sceneTimer / SCENE_DURATION) * 100, 100);
@@ -899,7 +907,6 @@
         }
       }
 
-      // এক্সপ্লোডেড ভিউ স্মুথ অ্যানিমেশন
       const targetHsY = isExploded ? 0.85 : 0.0;
       const targetPcbY = isExploded ? 0.2 : 0.0;
       const targetBpY = isExploded ? -0.4 : 0.0;
@@ -908,12 +915,10 @@
       pcbGroup.position.y += (targetPcbY - pcbGroup.position.y) * 0.08;
       backplateGroup.position.y += (targetBpY - backplateGroup.position.y) * 0.08;
 
-      // হালকা সিনেম্যাটিক রোটেশন এবং স্মুথ জুম-ইন / জুম-আউট
       if (isTransitioning) {
         camera.position.lerp(desiredCamPos, 0.055);
         controls.target.lerp(desiredTarget, 0.065);
 
-        // দৃষ্টিনন্দন হালকা রোটেশন (Gentle Orbit Rotation)
         const angle = 0.0028;
         const offset = camera.position.clone().sub(controls.target);
         const cosA = Math.cos(angle);
@@ -938,7 +943,3 @@
     });
 
     goToScene(0, true);
-    animate();
-  </script>
-</body>
-</html>
