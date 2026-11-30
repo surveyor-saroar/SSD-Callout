@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3D আইসোমেট্রিক NVMe SSD — নানো গ্লো এডিশন</title>
+  <title>3D আইসোমেট্রিক NVMe SSD — স্পষ্ট গ্রিড ও নানো গ্লো</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&display=swap" rel="stylesheet">
@@ -11,7 +11,7 @@
     :root {
       --bg-dark: #05080f;
       --panel-bg: rgba(10, 15, 24, 0.86);
-      --border-subtle: rgba(148, 163, 184, 0.22);
+      --border-subtle: rgba(148, 163, 184, 0.25);
       --nano-cyan: #00f0ff;
       --text-main: #f1f5f9;
       --text-muted: #94a3b8;
@@ -44,19 +44,18 @@
       cursor: grabbing;
     }
 
-    /* ৫০% বেশি ঝাপসা 2/2 ইঞ্জিনিয়ারিং গ্রাফ গ্রিড */
+    /* স্পষ্ট 2/2 ইঞ্জিনিয়ারিং গ্রাফ গ্রিড (ব্লার সরিয়ে অপাসিটি বাড়ানো হয়েছে) */
     .grid-overlay {
       position: fixed;
       inset: 0;
       background-image:
-        linear-gradient(rgba(148, 163, 184, 0.022) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(148, 163, 184, 0.022) 1px, transparent 1px),
-        linear-gradient(rgba(148, 163, 184, 0.011) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(148, 163, 184, 0.011) 1px, transparent 1px);
+        linear-gradient(rgba(0, 240, 255, 0.085) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.085) 1px, transparent 1px),
+        linear-gradient(rgba(148, 163, 184, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
       background-size: 80px 80px, 80px 80px, 40px 40px, 40px 40px;
       pointer-events: none;
       z-index: 0;
-      filter: blur(0.85px);
     }
 
     /* টপ হেডার বার */
@@ -311,7 +310,7 @@
   <header class="hud-header">
     <div class="title-card">
       <h1>NVMe M.2 SSD — ৩ডি নানো গ্লো ভিউ</h1>
-      <p>অতিরিক্ত আলো মুক্ত ম্যাট বডি ও নানো গ্লো সার্কিট • ক্লিক করে জুম করুন বা ড্র্যাগ করে ঘোরান</p>
+      <p>স্পষ্ট ২/২ গ্রিড ও নানো গ্লো সার্কিট • ক্লিক করে জুম করুন বা ড্র্যাগ করে ঘোরান</p>
     </div>
     <div class="status-controls">
       <button id="btn-sound" class="btn-hud active">🔊 সাউন্ড: চালু</button>
@@ -509,38 +508,58 @@
     controls.minDistance = 1.4;
     controls.maxDistance = 14;
 
-    // অতিরিক্ত সব লাইট (Directional, Point, Rim) বাদ দিয়ে শুধু সমতল অ্যাম্বিয়েন্ট লাইট রাখা হয়েছে
-    const flatAmbientLight = new THREE.AmbientLight(0xffffff, 1.0);
-    scene.add(flatAmbientLight);
+    // ডিরেকশনাল লাইট, রিম লাইট ও পয়েন্ট লাইট
+    const ambientLight = new THREE.AmbientLight(0xdbeafe, 0.65);
+    scene.add(ambientLight);
 
-    // ৪. ঝাপসা 2/2 স্কেলের ৩ডি গ্রাফ ফ্লোর
+    const directionalLight = new THREE.DirectionalLight(0xffffff, 0.85);
+    directionalLight.position.set(5, 9, 6);
+    scene.add(directionalLight);
+
+    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.55);
+    rimLight.position.set(-6, 4, -5);
+    scene.add(rimLight);
+
+    const pointLight = new THREE.PointLight(0x00f0ff, 0.45, 10);
+    pointLight.position.set(0, 1.5, 2);
+    scene.add(pointLight);
+
+    // ৪. স্পষ্ট 2/2 স্কেলের ৩ডি গ্রাফ ফ্লোর (যাতে নিচের গ্রিড লাইন পরিষ্কার চোখে পড়ে)
     const floorGroup = new THREE.Group();
     floorGroup.position.y = -1.15;
 
-    const majorGrid = new THREE.GridHelper(32, 16, 0x94a3b8, 0x94a3b8);
-    majorGrid.material.opacity = 0.025;
+    const majorGrid = new THREE.GridHelper(36, 18, 0x00f0ff, 0x38bdf8);
+    majorGrid.material.opacity = 0.24;
     majorGrid.material.transparent = true;
     floorGroup.add(majorGrid);
 
-    const minorGrid = new THREE.GridHelper(32, 32, 0x94a3b8, 0x94a3b8);
-    minorGrid.material.opacity = 0.012;
+    const minorGrid = new THREE.GridHelper(36, 36, 0x64748b, 0x64748b);
+    minorGrid.material.opacity = 0.14;
     minorGrid.material.transparent = true;
     floorGroup.add(minorGrid);
 
     scene.add(floorGroup);
 
-    // ৫. ৩ডি NVMe SSD মডেল (সম্পূর্ণ ম্যাট বডি + উজ্জ্বল নানো গ্লো উপাদানসমূহ)
+    // ৫. ৩ডি NVMe SSD মডেল (ধাতব চকচকে প্রতিফলন ছাড়া ম্যাট ফিনিশ + সব নানো গ্লো উপাদানসমূহ)
     const ssdGroup = new THREE.Group();
     scene.add(ssdGroup);
 
     const interactiveMeshes = [];
     const anchorObjects = {};
 
-    // (ক) নিচের ম্যাট ব্যাকপ্লেট
+    function makeNonShinyMat(hexColor) {
+      return new THREE.MeshStandardMaterial({
+        color: hexColor,
+        metalness: 0.0,
+        roughness: 0.88
+      });
+    }
+
+    // (ক) নিচের ব্যাকপ্লেট
     const backplateGroup = new THREE.Group();
     const backplateMesh = new THREE.Mesh(
       new THREE.BoxGeometry(4.5, 0.08, 1.45),
-      new THREE.MeshLambertMaterial({ color: 0x182232 })
+      makeNonShinyMat(0x1e293b)
     );
     backplateGroup.add(backplateMesh);
     ssdGroup.add(backplateGroup);
@@ -549,12 +568,12 @@
     const pcbGroup = new THREE.Group();
     const pcbMesh = new THREE.Mesh(
       new THREE.BoxGeometry(4.35, 0.07, 1.38),
-      new THREE.MeshLambertMaterial({ color: 0x0b121e })
+      makeNonShinyMat(0x0b121e)
     );
     pcbMesh.position.y = 0.1;
     pcbGroup.add(pcbMesh);
 
-    // নানো গ্লো মেটেরিয়ালসমূহ (সেলফ-ইলুমিনেটেড নানো সার্কিট, পালস ও নোড)
+    // নানো গ্লো মেটেরিয়ালসমূহ
     const nanoGlowCoreMat = new THREE.MeshBasicMaterial({
       color: 0x00f0ff,
       transparent: true,
@@ -578,7 +597,7 @@
       pcbGroup.add(trace);
     }
 
-    // ২) সচল নানো ডেটা-পালস গ্লো কণা (কোর + আউটার গ্লো হ্যালোসহ)
+    // ২) সচল নানো ডেটা-পালস গ্লো কণা (কোর + হ্যালোসহ)
     const nanoPulses = [];
     [-0.22, 0, 0.22].forEach((zPos, idx) => {
       const pulseWrap = new THREE.Group();
@@ -591,19 +610,18 @@
       nanoPulses.push({ mesh: pulseWrap, speed: 0.95 + idx * 0.2, offset: idx * 1.1 });
     });
 
-    // ৩) M.2 গোল্ড কানেক্টর পিন + প্রতিটি পিনে নানো গ্লো কন্টাক্ট
+    // ৩) M.2 গোল্ড কানেক্টর পিন + নানো গ্লো কন্টাক্ট
     const connectorGroup = new THREE.Group();
-    const matteGoldMat = new THREE.MeshLambertMaterial({ color: 0xd49b27 });
+    const goldMat = makeNonShinyMat(0xd49b27);
 
     for (let z = -0.58; z <= 0.58; z += 0.08) {
       if (z > 0.22 && z < 0.38) continue;
-      const pin = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.082, 0.045), matteGoldMat);
+      const pin = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.082, 0.045), goldMat);
       pin.position.set(-2.26, 0.1, z);
       pin.userData.partKey = 'connector';
       connectorGroup.add(pin);
       interactiveMeshes.push(pin);
 
-      // নানো গ্লো কন্টাক্ট বিন্দু ও হ্যালো
       const nanoContact = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.088, 0.024), nanoGlowCoreMat);
       nanoContact.position.set(-2.06, 0.102, z);
       connectorGroup.add(nanoContact);
@@ -619,10 +637,10 @@
     pcbGroup.add(connAnchor);
     anchorObjects.connector = connAnchor;
 
-    // ৪) প্রাইমারি কন্ট্রোলার চিপ + চারপাশে নানো গ্লো বর্ডার রিং
+    // ৪) প্রাইমারি কন্ট্রোলার চিপ + নানো গ্লো বর্ডার
     const controllerMesh = new THREE.Mesh(
       new THREE.BoxGeometry(0.72, 0.08, 0.72),
-      new THREE.MeshLambertMaterial({ color: 0x263244 })
+      makeNonShinyMat(0x283548)
     );
     controllerMesh.position.set(-1.15, 0.17, -0.05);
     controllerMesh.userData.partKey = 'controller';
@@ -641,10 +659,10 @@
     pcbGroup.add(ctrlAnchor);
     anchorObjects.controller = ctrlAnchor;
 
-    // ৫) DRAM ক্যাশ চিপ + নানো গ্লো আন্ডার-রিং
+    // ৫) DRAM ক্যাশ চিপ + নানো গ্লো বর্ডার
     const dramMesh = new THREE.Mesh(
       new THREE.BoxGeometry(0.52, 0.07, 0.42),
-      new THREE.MeshLambertMaterial({ color: 0x1c2738 })
+      makeNonShinyMat(0x1d283a)
     );
     dramMesh.position.set(-0.22, 0.165, 0.25);
     dramMesh.userData.partKey = 'dram';
@@ -663,8 +681,8 @@
     pcbGroup.add(dramAnchor);
     anchorObjects.dram = dramAnchor;
 
-    // ৬) ডুয়াল 3D NAND ফ্ল্যাশ চিপ + নানো গ্লো বেস লাইন
-    const nandMat = new THREE.MeshLambertMaterial({ color: 0x1c2738 });
+    // ৬) ডুয়াল 3D NAND ফ্ল্যাশ চিপ + নানো গ্লো বেস
+    const nandMat = makeNonShinyMat(0x1d283a);
     const nand1 = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.075, 0.98), nandMat);
     nand1.position.set(0.68, 0.17, 0);
     nand1.userData.partKey = 'nand';
@@ -692,18 +710,18 @@
 
     ssdGroup.add(pcbGroup);
 
-    // (গ) উপরের ম্যাট CNC হিটসিঙ্ক লেয়ার + নানো গ্লো স্ট্রিপ
+    // (গ) উপরের CNC হিটসিঙ্ক লেয়ার + নানো গ্লো স্ট্রিপ
     const heatsinkGroup = new THREE.Group();
     const hsBase = new THREE.Mesh(
       new THREE.BoxGeometry(4.1, 0.14, 1.42),
-      new THREE.MeshLambertMaterial({ color: 0x243042 })
+      makeNonShinyMat(0x263346)
     );
     hsBase.position.set(0.1, 0.32, 0);
     hsBase.userData.partKey = 'heatsink';
     heatsinkGroup.add(hsBase);
     interactiveMeshes.push(hsBase);
 
-    const finMat = new THREE.MeshLambertMaterial({ color: 0x38465c });
+    const finMat = makeNonShinyMat(0x3b4a61);
     for (let x = -1.75; x <= 1.95; x += 0.22) {
       const fin = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.14, 1.38), finMat);
       fin.position.set(x, 0.45, 0);
@@ -712,7 +730,6 @@
       interactiveMeshes.push(fin);
     }
 
-    // হিটসিঙ্কের নানো গ্লো স্ট্রিপ (কোর + হ্যালো)
     const nanoStripCore = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.02, 0.03), nanoGlowCoreMat);
     nanoStripCore.position.set(0.1, 0.39, 0.71);
     heatsinkGroup.add(nanoStripCore);
@@ -891,7 +908,6 @@
       const delta = clock.getDelta();
       const elapsed = clock.getElapsedTime();
 
-      // নানো পালস চলাচল ও হালকা পালসিং গ্লো ইফেক্ট
       nanoGlowHaloMat.opacity = 0.25 + Math.sin(elapsed * 4.5) * 0.14;
       nanoPulses.forEach(p => {
         const travel = ((elapsed * p.speed + p.offset) % 3.2) - 1.5;
