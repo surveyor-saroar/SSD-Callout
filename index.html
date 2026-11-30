@@ -541,7 +541,6 @@
       }
     }
 
-    // ==================== সিন তালিকা (লাস্ট সিন: কোনো ব্যাকগ্রাউন্ড ও নিচের হাইলাইট ছাড়া) ====================
     const SCENES = [
       {
         id: 'overview',
@@ -626,7 +625,7 @@
         camPos: [9.6, 7.6, 10.1],
         target: [0, 0.22, 0],
         isLogoScene: true,
-        sceneDuration: 10.0,
+        sceneDuration: 13.0,
         headline: '',
         voiceover: ''
       }
@@ -741,7 +740,7 @@
     }
     syncLogoCanvasSize();
 
-    // ==================== লোগো অ্যানিমেশন (স্বচ্ছ ব্যাকগ্রাউন্ডে) ====================
+    // ==================== লোগো অ্যানিমেশন (saroar01 ছবি সার্কেলে সুন্দরভাবে যুক্ত) ====================
     const LOGO_COLORS = {
       frameStroke: '#ffffff',
       fbBlue: '#1877F2',
@@ -811,6 +810,9 @@
       const candidates = [
         'saroar01.png',
         'saroar01.jpg',
+        'saroar01.jpeg',
+        'saroar01.webp',
+        'saroar01',
         'photo.jpg',
         'photo.png',
         'saroar.jpg',
@@ -853,7 +855,7 @@
     };
     const easeOutSineL = (t) => Math.sin((t * Math.PI) / 2);
 
-    function drawLogoCoverCircle(source, cx, cy, clipRadius, offsetX = 0, imgScale = 1) {
+    function drawLogoCoverCircle(source, cx, cy, clipRadius, offsetX = 0, imgScale = 1.04) {
       if (!source || clipRadius <= 0) return;
       logoCtx.save();
       logoCtx.beginPath();
@@ -872,7 +874,14 @@
       } else {
         drawH = diameter / ratio;
       }
-      logoCtx.drawImage(source, cx + offsetX - drawW / 2, cy - drawH / 2, drawW, drawH);
+      const offsetY = -clipRadius * 0.08;
+      logoCtx.drawImage(
+        source,
+        cx + offsetX - drawW / 2,
+        cy + offsetY - drawH / 2,
+        drawW,
+        drawH
+      );
       logoCtx.restore();
     }
 
@@ -1070,7 +1079,7 @@
       logoCtx.fill();
       logoCtx.restore();
 
-      drawLogoCoverCircle(activeLogoPhoto, 0, 0, circleRadius, 0, 1);
+      drawLogoCoverCircle(activeLogoPhoto, 0, 0, circleRadius, 0, 1.04);
 
       logoCtx.save();
       logoCtx.beginPath();
@@ -1349,7 +1358,6 @@
     }
 
     function drawLogoOutroFrame(w, h, cycleSec) {
-      // স্বচ্ছ ক্যানভাস — লোগোর কোনো ব্যাকগ্রাউন্ড নেই, নিচে বর্তমান গ্রাফ ব্যাকগ্রাউন্ড থাকবে
       logoCtx.clearRect(0, 0, w, h);
 
       const baseScale = Math.min(w / 360, h / 640) * 0.92;
@@ -1420,7 +1428,6 @@
 
     function setLogoOutroActive(active) {
       if (active) {
-        // SSD মডেল হাইড করে শুধু গ্রাফ ফ্লোর + ডার্ক ব্যাকগ্রাউন্ড রাখা হলো
         ssdGroup.visible = false;
         logoCanvas.classList.add('active');
         voCaptionWrap.innerHTML = '';
@@ -1851,12 +1858,12 @@
 
         if (activeScene.isLogoScene) {
           logoSceneElapsed += delta;
-          const cycleSec = logoSceneElapsed % LOGO_TOTAL_DURATION;
+          const totalLogoTime = activeScene.sceneDuration || 13.0;
+          const cycleSec = Math.min(logoSceneElapsed, LOGO_TOTAL_DURATION);
           const { width: w, height: h } = getStageSize();
-          triggerLogoSceneSounds(cycleSec);
+          triggerLogoSceneSounds(logoSceneElapsed);
           drawLogoOutroFrame(w, h, cycleSec);
 
-          // লোগো সিন চলাকালীন গ্রাফ ফ্লোরটি হালকাভাবে ঘুরতে থাকবে
           if (isTransitioning) {
             const angle = 0.0022;
             const offset = camera.position.clone().sub(controls.target);
@@ -1869,7 +1876,7 @@
             camera.position.copy(controls.target).add(offset);
           }
 
-          if (logoSceneElapsed >= (activeScene.sceneDuration || LOGO_TOTAL_DURATION)) {
+          if (logoSceneElapsed >= totalLogoTime) {
             goToScene(0);
             currentChunkIdx = 0;
             showVoiceoverChunk(voChunks[0]);
@@ -1924,7 +1931,6 @@
 
       controls.update();
       updateCalloutPositions();
-      // সব সিনে গ্রাফ ব্যাকগ্রাউন্ড রেন্ডার হতে থাকবে (লোগো সিনে শুধু SSD মডেল হাইড থাকবে)
       renderer.render(scene, camera);
     }
 
