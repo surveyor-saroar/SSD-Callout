@@ -350,6 +350,8 @@
   </style>
 </head>
 <body>
+  <audio id="voice-audio" src="Audi ssd.aac" preload="auto"></audio>
+
   <div id="reel-stage">
     <div id="scene-title-wrap"></div>
     <div id="canvas-container"></div>
@@ -363,6 +365,16 @@
   <script>
     let audioCtx = null;
     const SOUND_BOOST = 1.2;
+    const voiceAudio = document.getElementById('voice-audio');
+
+    function playVoiceFile(resetTime = false) {
+      if (!voiceAudio) return;
+      try {
+        if (resetTime) voiceAudio.currentTime = 0;
+        const p = voiceAudio.play();
+        if (p && p.catch) p.catch(() => {});
+      } catch (e) {}
+    }
 
     function ensureAudio() {
       if (!audioCtx) {
@@ -446,7 +458,10 @@
       } catch (e) {}
     }
 
-    window.addEventListener('pointerdown', () => ensureAudio(), { once: true });
+    window.addEventListener('pointerdown', () => {
+      ensureAudio();
+      playVoiceFile(false);
+    }, { once: true });
 
     const SCENES = [
       {
@@ -457,7 +472,7 @@
         camPos: [9.8, 7.4, 10.4],
         target: [0, 0, 0],
         headline: 'সুপারফাস্ট স্টোরেজ প্রযুক্তি NVMe SSD',
-        voiceover: 'সাধারণ হার্ডড্রাইভের চেয়ে কয়েকগুণ দ্রুতগতির স্টোরেজ NVMe SSD'
+        voiceover: 'সাধারণ হার্ডড্রাইভের চেয়ে কয়েকগুণ দ্রুতগতির স্টোরেজ SSD'
       },
       {
         id: 'connector',
@@ -501,7 +516,7 @@
         target: [-0.22, 0.22, 0.22],
         title: 'DRAM ক্যাশ মেমোরি',
         headline: 'তাৎক্ষণিক ফাইল অ্যাক্সেস ক্যাশ মেমোরি',
-        voiceover: 'DRAM ক্যাশ দ্রুত ফাইল খুঁজে গতি বাড়ায়'
+        voiceover: 'এবং DRAM ক্যাশ দ্রুত ফাইল খুঁজে গতি বাড়ায়'
       },
       {
         id: 'nand',
@@ -522,7 +537,7 @@
         camPos: [9.6, 7.6, 10.1],
         target: [0, 0.22, 0],
         headline: 'সম্পূর্ণ হার্ডওয়্যার আর্কিটেকচার এক্সপ্লোডেড ভিউ',
-        voiceover: 'সব চিপ মিলে সম্পূর্ণ NVMe SSD তৈরি হয়'
+        voiceover: 'সব চিপ মিলে সম্পূর্ণ SSD তৈরি হয়'
       }
     ];
 
@@ -1012,6 +1027,9 @@
           goToScene(nextIdx);
           currentChunkIdx = 0;
           showVoiceoverChunk(voChunks[0]);
+          if (nextIdx === 0) {
+            playVoiceFile(true);
+          }
         }
       }
 
@@ -1056,6 +1074,7 @@
     showVoiceoverChunk(voChunks[0]);
     chunkTimer = 0;
     camera.position.copy(desiredCamPos);
+    playVoiceFile(true);
     animate();
   </script>
 </body>
