@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3D NVMe SSD — ৯:১৬ রিল ও দ্রুত ভয়েস হাইলাইট</title>
+  <title>3D NVMe SSD — ৯:১৬ রিল ও ৫% দ্রুত ভয়েস হাইলাইট</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@600;700&display=swap" rel="stylesheet">
@@ -104,7 +104,7 @@
     }
 
     .scene-headline.animate-in {
-      animation: headlineEnter 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: headlineEnter 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     @keyframes headlineEnter {
@@ -149,11 +149,11 @@
     }
 
     .scene-headline.animate-in .hl-words {
-      animation: hlTextColor 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0.28s forwards;
+      animation: hlTextColor 0.53s cubic-bezier(0.22, 1, 0.36, 1) 0.26s forwards;
     }
 
     .scene-headline.animate-in .hl-words::before {
-      animation: hlBarSweep 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0.28s forwards;
+      animation: hlBarSweep 0.53s cubic-bezier(0.22, 1, 0.36, 1) 0.26s forwards;
     }
 
     @keyframes hlBarSweep {
@@ -204,7 +204,7 @@
       padding: 3px 2px;
       opacity: 0;
       transform: translateY(6px);
-      animation: voLeftEnter 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: voLeftEnter 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     @keyframes voLeftEnter {
@@ -218,7 +218,7 @@
       }
     }
 
-    /* আরও দ্রুত ভয়েস হাইলাইট অ্যানিমেশন (~২% দ্রুত/তাৎক্ষণিক রেসপন্স) */
+    /* আরও ৫% দ্রুত ভয়েস হাইলাইট অ্যানিমেশন */
     .vo-word-right {
       position: relative;
       display: inline-block;
@@ -229,8 +229,8 @@
       opacity: 0;
       transform: translateY(6px);
       animation:
-        voLeftEnter 0.2s cubic-bezier(0.22, 1, 0.36, 1) 0.02s forwards,
-        voRightText 0.22s cubic-bezier(0.22, 1, 0.36, 1) 0.03s forwards;
+        voLeftEnter 0.18s cubic-bezier(0.22, 1, 0.36, 1) 0.01s forwards,
+        voRightText 0.2s cubic-bezier(0.22, 1, 0.36, 1) 0.02s forwards;
     }
 
     .vo-word-right::before {
@@ -242,11 +242,11 @@
       z-index: -1;
       transform: scaleX(0);
       transform-origin: left center;
-      animation: hlBarSweep 0.22s cubic-bezier(0.22, 1, 0.36, 1) 0.03s forwards;
+      animation: hlBarSweep 0.2s cubic-bezier(0.22, 1, 0.36, 1) 0.02s forwards;
     }
 
     @keyframes voRightText {
-      0%, 15% {
+      0%, 12% {
         color: #f8fafc;
       }
       100% {
@@ -619,7 +619,7 @@
     let voChunks = [];
     let currentChunkIdx = -1;
     let chunkTimer = 0;
-    const CHUNK_DURATION = 1.15;
+    const CHUNK_DURATION = 1.0925; // আগের গতির চেয়ে আরও ৫% দ্রুত
 
     function setVoiceoverChunks(sentence) {
       const words = (sentence || '').trim().split(/\s+/).filter(Boolean);
