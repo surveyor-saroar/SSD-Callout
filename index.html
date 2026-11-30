@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3D আইসোমেট্রিক NVMe SSD — ডাইনামিক নানো গ্লো</title>
+  <title>3D আইসোমেট্রিক NVMe SSD — সব লাইট ও নানো গ্লো লেবেল</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg-dark: #05080f;
-      --panel-bg: rgba(10, 15, 24, 0.86);
+      --panel-bg: rgba(10, 15, 24, 0.88);
       --border-subtle: rgba(148, 163, 184, 0.25);
       --nano-cyan: #00f0ff;
       --text-main: #f1f5f9;
@@ -61,12 +61,13 @@
     /* টপ হেডার বার */
     .hud-header {
       position: fixed;
-      top: 18px;
-      left: 22px;
-      right: 22px;
+      top: 16px;
+      left: 20px;
+      right: 20px;
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
+      gap: 12px;
       z-index: 10;
       pointer-events: none;
     }
@@ -75,26 +76,37 @@
       background: var(--panel-bg);
       border: 1px solid var(--border-subtle);
       backdrop-filter: blur(8px);
-      padding: 11px 18px;
+      padding: 10px 16px;
       border-left: 3px solid var(--nano-cyan);
+      flex-shrink: 0;
     }
 
     .title-card h1 {
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 700;
       line-height: 1.25;
     }
 
     .title-card p {
-      font-size: 12.5px;
+      font-size: 12px;
       color: var(--text-muted);
       margin-top: 2px;
     }
 
-    .status-controls {
+    .controls-stack {
       display: flex;
+      flex-direction: column;
+      align-items: flex-end;
       gap: 8px;
       pointer-events: auto;
+    }
+
+    .status-controls,
+    .light-toggles {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 6px;
     }
 
     .btn-hud {
@@ -102,15 +114,12 @@
       border: 1px solid var(--border-subtle);
       color: var(--text-main);
       font-family: 'Hind Siliguri', sans-serif;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 600;
-      padding: 8px 14px;
+      padding: 6px 12px;
       cursor: pointer;
       backdrop-filter: blur(8px);
       transition: all 0.2s ease;
-      display: flex;
-      align-items: center;
-      gap: 6px;
     }
 
     .btn-hud:hover {
@@ -119,9 +128,50 @@
     }
 
     .btn-hud.active {
-      background: rgba(0, 240, 255, 0.14);
+      background: rgba(0, 240, 255, 0.16);
       border-color: var(--nano-cyan);
       color: var(--nano-cyan);
+    }
+
+    .btn-light.off {
+      opacity: 0.45;
+      border-style: dashed;
+      color: var(--text-muted);
+    }
+
+    /* ৩ডি স্পেসে প্রতিটি আলোর নাম দেখানোর লেবেল ব্যাজ */
+    #light-label-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .light-tag {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: rgba(9, 15, 26, 0.88);
+      border: 1px solid rgba(0, 240, 255, 0.55);
+      color: #e2e8f0;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 8px;
+      white-space: nowrap;
+      transition: opacity 0.25s ease;
+    }
+
+    .light-tag .dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    .light-tag.muted {
+      opacity: 0.28;
+      text-decoration: line-through;
     }
 
     /* HUD কলআউট ওভারলে লেয়ার */
@@ -144,7 +194,6 @@
       opacity: 1;
     }
 
-    /* নানো গ্লো যুক্ত বর্গাকার অ্যাঙ্কর পয়েন্ট */
     .anchor-square {
       position: absolute;
       left: -6px;
@@ -169,7 +218,6 @@
       50% { transform: scale(1.25); opacity: 1; }
     }
 
-    /* ৪৫° ডায়াগোনাল লিডার লাইন */
     .leader-svg {
       position: absolute;
       left: 0;
@@ -193,7 +241,6 @@
       stroke-dashoffset: 0;
     }
 
-    /* মিনিমাল পরিচ্ছন্ন কলআউট বক্স */
     .callout-box {
       position: relative;
       margin-left: 72px;
@@ -294,28 +341,41 @@
       transition: width 0.1s linear;
     }
 
-    @media (max-width: 768px) {
-      .title-card h1 { font-size: 15px; }
-      .title-card p { display: none; }
-      .callout-box { padding: 7px 12px; }
-      .callout-title { font-size: 14px; }
+    @media (max-width: 900px) {
+      .hud-header { flex-direction: column; align-items: stretch; }
+      .controls-stack { align-items: flex-start; }
+      .status-controls, .light-toggles { justify-content: flex-start; }
     }
   </style>
 </head>
 <body>
   <div class="grid-overlay"></div>
   <div id="canvas-container"></div>
+  <div id="light-label-layer"></div>
 
   <!-- হেডার -->
   <header class="hud-header">
     <div class="title-card">
-      <h1>NVMe M.2 SSD — ৩ডি নানো গ্লো ভিউ</h1>
-      <p>সক্রিয় নানো গ্লো মুভমেন্ট ও স্পষ্ট ২/২ গ্রিড • ক্লিক করে জুম করুন বা ড্র্যাগ করে ঘোরান</p>
+      <h1>NVMe M.2 SSD — ৫ প্রকার আলো ও নানো গ্লো</h1>
+      <p>প্রতিটি আলোর পাশে নাম দেওয়া আছে • যেকোনো লাইট বাটনে ক্লিক করে আলাদাভাবে অন/অফ করে যাচাই করুন</p>
     </div>
-    <div class="status-controls">
-      <button id="btn-sound" class="btn-hud active">🔊 সাউন্ড: চালু</button>
-      <button id="btn-auto" class="btn-hud active">▶ অটো সিন: চালু</button>
-      <button id="btn-explode" class="btn-hud">❖ এক্সপ্লোডেড ভিউ</button>
+
+    <div class="controls-stack">
+      <div class="status-controls">
+        <button id="btn-labels" class="btn-hud active">🏷️ আলোর নাম: চালু</button>
+        <button id="btn-sound" class="btn-hud active">🔊 সাউন্ড: চালু</button>
+        <button id="btn-auto" class="btn-hud active">▶ অটো সিন: চালু</button>
+        <button id="btn-explode" class="btn-hud">❖ এক্সপ্লোডেড ভিউ</button>
+      </div>
+
+      <!-- ৫টি আলোর আলাদা কন্ট্রোল বাটন -->
+      <div class="light-toggles">
+        <button class="btn-hud btn-light active" data-light="ambient">১. অ্যাম্বিয়েন্ট লাইট</button>
+        <button class="btn-hud btn-light active" data-light="directional">২. ডিরেকশনাল লাইট</button>
+        <button class="btn-hud btn-light active" data-light="rim">৩. রিম লাইট</button>
+        <button class="btn-hud btn-light active" data-light="point">৪. পয়েন্ট লাইট</button>
+        <button class="btn-hud btn-light active" data-light="nano">৫. নানো গ্লো</button>
+      </div>
     </div>
   </header>
 
@@ -508,21 +568,46 @@
     controls.minDistance = 1.4;
     controls.maxDistance = 14;
 
-    // ডিরেকশনাল লাইট, রিম লাইট ও পয়েন্ট লাইট
+    // ৫ প্রকার আলো সেটআপ (ধাতব চকচকে প্রতিফলন ছাড়া ম্যাট সারফেসে কাজ করবে)
+    // ১. অ্যাম্বিয়েন্ট লাইট (ambientLight)
     const ambientLight = new THREE.AmbientLight(0xdbeafe, 0.65);
     scene.add(ambientLight);
 
+    // ২. ডিরেকশনাল লাইট (directionalLight) - ওপরের ডান কোণা থেকে
     const directionalLight = new THREE.DirectionalLight(0xffffff, 0.85);
     directionalLight.position.set(5, 9, 6);
     scene.add(directionalLight);
 
-    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.55);
+    const dirMarker = new THREE.Mesh(
+      new THREE.SphereGeometry(0.14, 12, 12),
+      new THREE.MeshBasicMaterial({ color: 0xffffff })
+    );
+    dirMarker.position.copy(directionalLight.position);
+    scene.add(dirMarker);
+
+    // ৩. রিম লাইট (rimLight) - পেছনের বাম দিক থেকে (#38bdf8)
+    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.65);
     rimLight.position.set(-6, 4, -5);
     scene.add(rimLight);
 
-    const pointLight = new THREE.PointLight(0x00f0ff, 0.55, 10);
-    pointLight.position.set(0, 1.5, 2);
+    const rimMarker = new THREE.Mesh(
+      new THREE.SphereGeometry(0.14, 12, 12),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+    );
+    rimMarker.position.copy(rimLight.position);
+    scene.add(rimMarker);
+
+    // ৪. পয়েন্ট লাইট (pointLight) - SSD-এর ঠিক ওপরে (#00f0ff)
+    const pointLight = new THREE.PointLight(0x00f0ff, 0.75, 10);
+    pointLight.position.set(0, 1.8, 0.8);
     scene.add(pointLight);
+
+    const pointMarker = new THREE.Mesh(
+      new THREE.SphereGeometry(0.12, 12, 12),
+      new THREE.MeshBasicMaterial({ color: 0x00f0ff })
+    );
+    pointMarker.position.copy(pointLight.position);
+    scene.add(pointMarker);
 
     // ৪. স্পষ্ট 2/2 স্কেলের ৩ডি গ্রাফ ফ্লোর
     const floorGroup = new THREE.Group();
@@ -573,7 +658,8 @@
     pcbMesh.position.y = 0.1;
     pcbGroup.add(pcbMesh);
 
-    // নানো গ্লো মেটেরিয়ালসমূহ
+    // ৫. নানো গ্লো (All Nano Glows - nanoGlowCoreMat ও Halo)
+    const nanoGlowGroup = new THREE.Group();
     const nanoGlowCoreMat = new THREE.MeshBasicMaterial({
       color: 0x00f0ff,
       transparent: true,
@@ -590,14 +676,14 @@
       opacity: 0.62
     });
 
-    // ১) নানো গ্লো সার্কিট ট্রেস লাইন
+    // ১) PCB সার্কিট লাইন
     for (let i = -0.44; i <= 0.44; i += 0.22) {
       const trace = new THREE.Mesh(new THREE.BoxGeometry(3.55, 0.005, 0.014), nanoTraceMat);
       trace.position.set(0.1, 0.138, i);
-      pcbGroup.add(trace);
+      nanoGlowGroup.add(trace);
     }
 
-    // ২) দ্রুত ও প্রাণবন্ত চলমান নানো ডেটা-পালস গ্লো কণা (হালকা মাইক্রো-দোলনসহ চলাচল)
+    // ২) চলমান ডেটা-পালস কণা
     const nanoPulses = [];
     [-0.22, 0, 0.22].forEach((zPos, idx) => {
       const pulseWrap = new THREE.Group();
@@ -606,7 +692,7 @@
       pulseWrap.add(core);
       pulseWrap.add(halo);
       pulseWrap.position.set(-1.5 + idx * 0.9, 0.144, zPos);
-      pcbGroup.add(pulseWrap);
+      nanoGlowGroup.add(pulseWrap);
       nanoPulses.push({
         mesh: pulseWrap,
         baseZ: zPos,
@@ -615,7 +701,7 @@
       });
     });
 
-    // ৩) M.2 গোল্ড কানেক্টর পিন + সচল নানো গ্লো কন্টাক্ট
+    // ৩) M.2 গোল্ড কানেক্টর পিন + নানো গ্লো কন্টাক্ট
     const connectorGroup = new THREE.Group();
     const goldMat = makeNonShinyMat(0xd49b27);
     const nanoContacts = [];
@@ -630,11 +716,11 @@
 
       const nanoContact = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.088, 0.024), nanoGlowCoreMat);
       nanoContact.position.set(-2.06, 0.102, z);
-      connectorGroup.add(nanoContact);
+      nanoGlowGroup.add(nanoContact);
 
       const nanoContactHalo = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.095, 0.048), nanoGlowHaloMat);
       nanoContactHalo.position.set(-2.06, 0.102, z);
-      connectorGroup.add(nanoContactHalo);
+      nanoGlowGroup.add(nanoContactHalo);
 
       nanoContacts.push({ halo: nanoContactHalo, baseX: -2.06, phase: z * 7 });
     }
@@ -645,7 +731,7 @@
     pcbGroup.add(connAnchor);
     anchorObjects.connector = connAnchor;
 
-    // ৪) প্রাইমারি কন্ট্রোলার চিপ + সচল নানো গ্লো বর্ডার
+    // ৪) প্রাইমারি কন্ট্রোলার চিপ + চিপের নিচের বর্ডার রিং
     const controllerMesh = new THREE.Mesh(
       new THREE.BoxGeometry(0.72, 0.08, 0.72),
       makeNonShinyMat(0x283548)
@@ -660,14 +746,14 @@
       nanoGlowCoreMat
     );
     ctrlNanoGlow.position.set(-1.15, 0.142, -0.05);
-    pcbGroup.add(ctrlNanoGlow);
+    nanoGlowGroup.add(ctrlNanoGlow);
 
     const ctrlAnchor = new THREE.Object3D();
     ctrlAnchor.position.set(-1.15, 0.22, -0.05);
     pcbGroup.add(ctrlAnchor);
     anchorObjects.controller = ctrlAnchor;
 
-    // ৫) DRAM ক্যাশ চিপ + সচল নানো গ্লো বর্ডার
+    // ৫) DRAM ক্যাশ চিপ + নানো বর্ডার রিং
     const dramMesh = new THREE.Mesh(
       new THREE.BoxGeometry(0.52, 0.07, 0.42),
       makeNonShinyMat(0x1d283a)
@@ -682,14 +768,14 @@
       nanoGlowCoreMat
     );
     dramNanoGlow.position.set(-0.22, 0.142, 0.25);
-    pcbGroup.add(dramNanoGlow);
+    nanoGlowGroup.add(dramNanoGlow);
 
     const dramAnchor = new THREE.Object3D();
     dramAnchor.position.set(-0.22, 0.21, 0.25);
     pcbGroup.add(dramAnchor);
     anchorObjects.dram = dramAnchor;
 
-    // ৬) ডুয়াল 3D NAND ফ্ল্যাশ চিপ + নানো গ্লো বেস
+    // ৬) ডুয়াল 3D NAND ফ্ল্যাশ চিপ + নানো বর্ডার
     const nandMat = makeNonShinyMat(0x1d283a);
     const nand1 = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.075, 0.98), nandMat);
     nand1.position.set(0.68, 0.17, 0);
@@ -699,7 +785,7 @@
 
     const nand1Glow = new THREE.Mesh(new THREE.BoxGeometry(0.99, 0.01, 1.02), nanoTraceMat);
     nand1Glow.position.set(0.68, 0.141, 0);
-    pcbGroup.add(nand1Glow);
+    nanoGlowGroup.add(nand1Glow);
 
     const nand2 = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.075, 0.98), nandMat);
     nand2.position.set(1.75, 0.17, 0);
@@ -709,16 +795,17 @@
 
     const nand2Glow = new THREE.Mesh(new THREE.BoxGeometry(0.99, 0.01, 1.02), nanoTraceMat);
     nand2Glow.position.set(1.75, 0.141, 0);
-    pcbGroup.add(nand2Glow);
+    nanoGlowGroup.add(nand2Glow);
 
     const nandAnchor = new THREE.Object3D();
     nandAnchor.position.set(1.22, 0.22, 0);
     pcbGroup.add(nandAnchor);
     anchorObjects.nand = nandAnchor;
 
+    pcbGroup.add(nanoGlowGroup);
     ssdGroup.add(pcbGroup);
 
-    // (গ) উপরের CNC হিটসিঙ্ক লেয়ার + সচল নানো গ্লো স্ট্রিপ
+    // (গ) উপরের CNC হিটসিঙ্ক লেয়ার + হিটসিঙ্ক স্ট্রিপ নানো গ্লো
     const heatsinkGroup = new THREE.Group();
     const hsBase = new THREE.Mesh(
       new THREE.BoxGeometry(4.1, 0.14, 1.42),
@@ -753,7 +840,52 @@
 
     ssdGroup.add(heatsinkGroup);
 
-    // ৬. মিনিমাল কলআউট DOM তৈরি
+    // ৬. ৫টি আলোর নামের ৩ডি লেবেল তৈরি
+    const lightLabelLayer = document.getElementById('light-label-layer');
+    const lightDefs = [
+      {
+        key: 'ambient',
+        label: '১. অ্যাম্বিয়েন্ট লাইট (Ambient)',
+        color: '#dbeafe',
+        obj: null,
+        fixedScreen: { x: 115, y: 155 }
+      },
+      {
+        key: 'directional',
+        label: '২. ডিরেকশনাল লাইট (Directional)',
+        color: '#ffffff',
+        obj: dirMarker
+      },
+      {
+        key: 'rim',
+        label: '৩. রিম লাইট (Rim)',
+        color: '#38bdf8',
+        obj: rimMarker
+      },
+      {
+        key: 'point',
+        label: '৪. পয়েন্ট লাইট (Point)',
+        color: '#00f0ff',
+        obj: pointMarker
+      },
+      {
+        key: 'nano',
+        label: '৫. নানো গ্লো (Nano Glows)',
+        color: '#00f0ff',
+        obj: hsAnchor
+      }
+    ];
+
+    const lightTagElements = {};
+    lightDefs.forEach(ld => {
+      const tag = document.createElement('div');
+      tag.className = 'light-tag';
+      tag.innerHTML = `<span class="dot" style="background:${ld.color}"></span>${ld.label}`;
+      lightLabelLayer.appendChild(tag);
+      lightTagElements[ld.key] = tag;
+    });
+
+    // ৭. মিনিমাল কলআউট DOM তৈরি
     const calloutLayer = document.getElementById('callout-layer');
     const calloutElements = {};
 
@@ -775,7 +907,7 @@
       calloutElements[sc.partKey] = el;
     });
 
-    // ৭. নিচের সিন বাটন তৈরি
+    // ৮. নিচের সিন বাটন তৈরি
     const sceneDock = document.getElementById('scene-dock');
     const sceneButtons = [];
     SCENES.forEach((sc, idx) => {
@@ -787,12 +919,57 @@
       sceneButtons.push(btn);
     });
 
-    // ৮. স্টেট ও অ্যানিমেশন কন্ট্রোল
+    // ৯. স্টেট, লাইট টগল ও অ্যানিমেশন কন্ট্রোল
     let currentSceneIdx = 0;
     let isAutoPlay = true;
     let isExploded = false;
+    let isLabelsVisible = true;
     let sceneTimer = 0;
     const SCENE_DURATION = 4.4;
+
+    const lightState = {
+      ambient: true,
+      directional: true,
+      rim: true,
+      point: true,
+      nano: true
+    };
+
+    function applyLightStates() {
+      ambientLight.visible = lightState.ambient;
+      directionalLight.visible = lightState.directional;
+      dirMarker.visible = lightState.directional;
+      rimLight.visible = lightState.rim;
+      rimMarker.visible = lightState.rim;
+      pointLight.visible = lightState.point;
+      pointMarker.visible = lightState.point;
+
+      nanoGlowGroup.visible = lightState.nano;
+      nanoStripCore.visible = lightState.nano;
+      nanoStripHalo.visible = lightState.nano;
+
+      Object.keys(lightTagElements).forEach(k => {
+        lightTagElements[k].classList.toggle('muted', !lightState[k]);
+      });
+    }
+
+    document.querySelectorAll('.btn-light').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.light;
+        lightState[key] = !lightState[key];
+        btn.classList.toggle('active', lightState[key]);
+        btn.classList.toggle('off', !lightState[key]);
+        applyLightStates();
+      });
+    });
+
+    const btnLabels = document.getElementById('btn-labels');
+    btnLabels.addEventListener('click', () => {
+      isLabelsVisible = !isLabelsVisible;
+      btnLabels.textContent = isLabelsVisible ? '🏷️ আলোর নাম: চালু' : '🏷️ আলোর নাম: বন্ধ';
+      btnLabels.classList.toggle('active', isLabelsVisible);
+      lightLabelLayer.style.display = isLabelsVisible ? 'block' : 'none';
+    });
 
     const desiredCamPos = new THREE.Vector3(...SCENES[0].camPos);
     const desiredTarget = new THREE.Vector3(...SCENES[0].target);
@@ -890,6 +1067,32 @@
     });
 
     const tempVec = new THREE.Vector3();
+
+    function updateLightLabels() {
+      if (!isLabelsVisible) return;
+      lightDefs.forEach(ld => {
+        const tag = lightTagElements[ld.key];
+        if (!tag) return;
+
+        if (ld.fixedScreen) {
+          tag.style.left = `${ld.fixedScreen.x}px`;
+          tag.style.top = `${ld.fixedScreen.y}px`;
+          return;
+        }
+
+        if (ld.obj) {
+          ld.obj.getWorldPosition(tempVec);
+          tempVec.project(camera);
+          const x = (tempVec.x * 0.5 + 0.5) * window.innerWidth;
+          const y = (-(tempVec.y * 0.5) + 0.5) * window.innerHeight;
+          const clampedX = Math.min(Math.max(x, 90), window.innerWidth - 110);
+          const clampedY = Math.min(Math.max(y, 135), window.innerHeight - 80);
+          tag.style.left = `${clampedX}px`;
+          tag.style.top = `${clampedY}px`;
+        }
+      });
+    }
+
     function updateCalloutPositions() {
       Object.keys(anchorObjects).forEach(key => {
         const el = calloutElements[key];
@@ -916,7 +1119,7 @@
       const delta = clock.getDelta();
       const elapsed = clock.getElapsedTime();
 
-      // বর্ধিত নানো গ্লো চলাচল, পালস স্পিড ও হ্যালো পালসেশন
+      // নানো গ্লো চলাচল ও পালসেশন
       nanoGlowHaloMat.opacity = 0.24 + Math.sin(elapsed * 8.0) * 0.22;
       nanoTraceMat.opacity = 0.48 + Math.sin(elapsed * 6.5) * 0.22;
 
@@ -971,6 +1174,7 @@
       }
 
       controls.update();
+      updateLightLabels();
       updateCalloutPositions();
       renderer.render(scene, camera);
     }
@@ -981,6 +1185,7 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
+    applyLightStates();
     goToScene(0, true);
     animate();
   </script>
