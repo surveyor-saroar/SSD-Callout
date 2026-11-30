@@ -40,7 +40,6 @@
       z-index: 0;
       pointer-events: none;
       border: none;
-      transition: background 0.35s ease;
     }
 
     #reel-stage {
@@ -74,15 +73,11 @@
       cursor: grab;
     }
 
-    #canvas-container.hidden-3d {
-      display: none;
-    }
-
     #canvas-container:active {
       cursor: grabbing;
     }
 
-    /* লাস্ট সিনের পূর্ণ ২-সিন লোগো অ্যানিমেশন ক্যানভাস */
+    /* স্বচ্ছ (Transparent) লোগো আউট্রো ক্যানভাস — নিচে গ্রাফ ব্যাকগ্রাউন্ড দেখা যাবে */
     #logo-outro-canvas {
       position: absolute;
       inset: 0;
@@ -90,6 +85,7 @@
       height: 100%;
       z-index: 5;
       display: none;
+      background: transparent;
       pointer-events: auto;
       cursor: pointer;
       border: none;
@@ -445,7 +441,6 @@
       }
     }
 
-    // নরম ও স্মুথ এফেক্ট সাউন্ড (lowpass + sine/triangle)
     function playZoomSound(type = 'in') {
       if (!isPlaying) return;
       try {
@@ -546,7 +541,7 @@
       }
     }
 
-    // ==================== সিন তালিকা (লাস্ট সিন = index_2.html-এর ২-সিন লোগো অ্যানিমেশন) ====================
+    // ==================== সিন তালিকা (লাস্ট সিন: কোনো ব্যাকগ্রাউন্ড ও নিচের হাইলাইট ছাড়া) ====================
     const SCENES = [
       {
         id: 'overview',
@@ -632,8 +627,8 @@
         target: [0, 0.22, 0],
         isLogoScene: true,
         sceneDuration: 10.0,
-        headline: 'Saroar Alam Saboj',
-        voiceover: 'Saroar Alam Saboj লোগো এনিমেশন'
+        headline: '',
+        voiceover: ''
       }
     ];
 
@@ -713,7 +708,6 @@
     }
 
     const stage = document.getElementById('reel-stage');
-    const fullBgEl = document.getElementById('full-bg');
     const container = document.getElementById('canvas-container');
     const logoCanvas = document.getElementById('logo-outro-canvas');
     const logoCtx = logoCanvas.getContext('2d');
@@ -747,11 +741,8 @@
     }
     syncLogoCanvasSize();
 
-    // ==================== index_2.html-এর হুবহু ২-সিন লোগো অ্যানিমেশন ====================
+    // ==================== লোগো অ্যানিমেশন (স্বচ্ছ ব্যাকগ্রাউন্ডে) ====================
     const LOGO_COLORS = {
-      leftViolet: '#8b2cf5',
-      centerViolet: '#8b2cf5',
-      deepTeal: '#006b76',
       frameStroke: '#ffffff',
       fbBlue: '#1877F2',
       fbBlueMid: '#125ec7',
@@ -883,46 +874,6 @@
       }
       logoCtx.drawImage(source, cx + offsetX - drawW / 2, cy - drawH / 2, drawW, drawH);
       logoCtx.restore();
-    }
-
-    function drawLogoAnimatedBg(w, h, cycleSec) {
-      const cyclePhase = (cycleSec / LOGO_TOTAL_DURATION) * Math.PI * 4;
-      const swayX = Math.sin(cyclePhase) * w * 0.24;
-      const swayY = Math.cos(cyclePhase) * h * 0.08;
-      const gradShift = Math.sin(cyclePhase) * 0.18;
-
-      const bgGrad = logoCtx.createLinearGradient(swayX, 0, w + swayX, h);
-      bgGrad.addColorStop(0, LOGO_COLORS.leftViolet);
-      bgGrad.addColorStop(clampL(0.52 + gradShift, 0.25, 0.78), LOGO_COLORS.centerViolet);
-      bgGrad.addColorStop(1, LOGO_COLORS.deepTeal);
-      logoCtx.fillStyle = bgGrad;
-      logoCtx.fillRect(0, 0, w, h);
-
-      const leftGlow = logoCtx.createRadialGradient(
-        w * 0.15 + swayX,
-        h * 0.25 + swayY,
-        10,
-        w * 0.25 + swayX,
-        h * 0.35 + swayY,
-        Math.max(w, h) * 0.55
-      );
-      leftGlow.addColorStop(0, 'rgba(139, 44, 245, 0.55)');
-      leftGlow.addColorStop(1, 'rgba(139, 44, 245, 0)');
-      logoCtx.fillStyle = leftGlow;
-      logoCtx.fillRect(0, 0, w, h);
-
-      const rightGlow = logoCtx.createRadialGradient(
-        w * 0.9 - swayX,
-        h * 0.55 - swayY,
-        15,
-        w * 0.8 - swayX,
-        h * 0.55 - swayY,
-        Math.max(w, h) * 0.5
-      );
-      rightGlow.addColorStop(0, 'rgba(0, 107, 118, 0.55)');
-      rightGlow.addColorStop(1, 'rgba(0, 107, 118, 0)');
-      logoCtx.fillStyle = rightGlow;
-      logoCtx.fillRect(0, 0, w, h);
     }
 
     function drawLogoRoundLine(x1, y1, x2, y2, lw, color, alpha = 1) {
@@ -1115,7 +1066,7 @@
       logoCtx.save();
       logoCtx.beginPath();
       logoCtx.arc(0, 0, circleRadius, 0, Math.PI * 2);
-      logoCtx.fillStyle = '#1e1b4b';
+      logoCtx.fillStyle = '#0c182b';
       logoCtx.fill();
       logoCtx.restore();
 
@@ -1219,7 +1170,7 @@
       badgeGrad.addColorStop(1, LOGO_COLORS.fbBlueDark);
 
       logoCtx.save();
-      logoCtx.shadowColor = 'rgba(11, 67, 148, 0.45)';
+      logoCtx.shadowColor = 'rgba(0, 0, 0, 0.45)';
       logoCtx.shadowBlur = 12;
       logoCtx.shadowOffsetX = 3;
       logoCtx.shadowOffsetY = 5;
@@ -1238,7 +1189,7 @@
       logoCtx.translate(circleCenterX, 0);
 
       logoCtx.save();
-      logoCtx.shadowColor = 'rgba(11, 67, 148, 0.48)';
+      logoCtx.shadowColor = 'rgba(0, 0, 0, 0.48)';
       logoCtx.shadowBlur = 14;
       logoCtx.shadowOffsetX = 2;
       logoCtx.shadowOffsetY = 5;
@@ -1343,7 +1294,7 @@
 
       if (activeExpand > 0.005) {
         logoCtx.save();
-        logoCtx.shadowColor = 'rgba(13, 99, 153, 0.45)';
+        logoCtx.shadowColor = 'rgba(0, 0, 0, 0.45)';
         logoCtx.shadowBlur = 12;
         logoCtx.shadowOffsetX = 3;
         logoCtx.shadowOffsetY = 5;
@@ -1376,7 +1327,7 @@
       logoCtx.scale(logoAppearScale, logoAppearScale);
 
       logoCtx.save();
-      logoCtx.shadowColor = 'rgba(13, 99, 153, 0.48)';
+      logoCtx.shadowColor = 'rgba(0, 0, 0, 0.48)';
       logoCtx.shadowBlur = 14;
       logoCtx.shadowOffsetX = 2;
       logoCtx.shadowOffsetY = 5;
@@ -1398,11 +1349,12 @@
     }
 
     function drawLogoOutroFrame(w, h, cycleSec) {
+      // স্বচ্ছ ক্যানভাস — লোগোর কোনো ব্যাকগ্রাউন্ড নেই, নিচে বর্তমান গ্রাফ ব্যাকগ্রাউন্ড থাকবে
+      logoCtx.clearRect(0, 0, w, h);
+
       const baseScale = Math.min(w / 360, h / 640) * 0.92;
       const cx = w * 0.5;
       const cy = h * 0.5;
-
-      drawLogoAnimatedBg(w, h, cycleSec);
       const tDur = LOGO_TRANSITION_DURATION;
 
       if (cycleSec >= LOGO_SCENE1_DURATION - tDur && cycleSec < LOGO_SCENE1_DURATION) {
@@ -1468,15 +1420,16 @@
 
     function setLogoOutroActive(active) {
       if (active) {
-        container.classList.add('hidden-3d');
+        // SSD মডেল হাইড করে শুধু গ্রাফ ফ্লোর + ডার্ক ব্যাকগ্রাউন্ড রাখা হলো
+        ssdGroup.visible = false;
         logoCanvas.classList.add('active');
-        fullBgEl.style.background = 'linear-gradient(135deg, #8b2cf5 0%, #8b2cf5 52%, #006b76 100%)';
+        voCaptionWrap.innerHTML = '';
+        sceneTitleWrap.innerHTML = '';
         logoSceneElapsed = 0;
         resetLogoSoundFlags();
       } else {
-        container.classList.remove('hidden-3d');
+        ssdGroup.visible = true;
         logoCanvas.classList.remove('active');
-        fullBgEl.style.background = 'radial-gradient(circle at 50% 42%, #0c182b 0%, var(--bg-dark) 75%)';
         logoCtx.clearRect(0, 0, logoCanvas.width, logoCanvas.height);
         logoSceneElapsed = 0;
         resetLogoSoundFlags();
@@ -1767,8 +1720,14 @@
       desiredTarget.set(...sc.target);
       isTransitioning = true;
 
-      renderSceneHeadline(sc.headline);
-      setVoiceoverChunks(sc.voiceover);
+      if (sc.isLogoScene) {
+        renderSceneHeadline('');
+        voCaptionWrap.innerHTML = '';
+        voChunks = [[]];
+      } else {
+        renderSceneHeadline(sc.headline);
+        setVoiceoverChunks(sc.voiceover);
+      }
 
       Object.keys(calloutElements).forEach(key => {
         calloutElements[key].classList.toggle('visible', !sc.isLogoScene && key === sc.partKey);
@@ -1897,11 +1856,17 @@
           triggerLogoSceneSounds(cycleSec);
           drawLogoOutroFrame(w, h, cycleSec);
 
-          chunkTimer += delta;
-          if (chunkTimer >= CHUNK_DURATION) {
-            chunkTimer = 0;
-            currentChunkIdx = (currentChunkIdx + 1) % voChunks.length;
-            showVoiceoverChunk(voChunks[currentChunkIdx]);
+          // লোগো সিন চলাকালীন গ্রাফ ফ্লোরটি হালকাভাবে ঘুরতে থাকবে
+          if (isTransitioning) {
+            const angle = 0.0022;
+            const offset = camera.position.clone().sub(controls.target);
+            const cosA = Math.cos(angle);
+            const sinA = Math.sin(angle);
+            const nx = offset.x * cosA - offset.z * sinA;
+            const nz = offset.x * sinA + offset.z * cosA;
+            offset.x = nx;
+            offset.z = nz;
+            camera.position.copy(controls.target).add(offset);
           }
 
           if (logoSceneElapsed >= (activeScene.sceneDuration || LOGO_TOTAL_DURATION)) {
@@ -1922,7 +1887,9 @@
               const nextIdx = (currentSceneIdx + 1) % SCENES.length;
               goToScene(nextIdx);
               currentChunkIdx = 0;
-              showVoiceoverChunk(voChunks[0]);
+              if (!SCENES[nextIdx].isLogoScene) {
+                showVoiceoverChunk(voChunks[0]);
+              }
               if (nextIdx === 0) {
                 playVoiceFromOffset(true);
               }
@@ -1957,9 +1924,8 @@
 
       controls.update();
       updateCalloutPositions();
-      if (!SCENES[currentSceneIdx].isLogoScene) {
-        renderer.render(scene, camera);
-      }
+      // সব সিনে গ্রাফ ব্যাকগ্রাউন্ড রেন্ডার হতে থাকবে (লোগো সিনে শুধু SSD মডেল হাইড থাকবে)
+      renderer.render(scene, camera);
     }
 
     window.addEventListener('resize', () => {
