@@ -1,9 +1,8 @@
-<!DOCTYPE html>
 <html lang="bn">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3D NVMe SSD — 9:16 রিল ফ্রেম, টাইটেল ও ভয়েসওভার ক্যাপশন</title>
+  <title>3D NVMe SSD — ২-শব্দ সিকোয়েন্সিয়াল ভয়েসওভার ও ৯:১৬ রিল</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@600;700&display=swap" rel="stylesheet">
@@ -162,10 +161,10 @@
       }
     }
 
-    /* নিচে শব্দে-শব্দে সলিড হলুদ হাইলাইট হওয়া ভয়েসওভার ক্যাপশন */
+    /* নিচে একসাথে মাত্র দুটি শব্দ করে চলা ভয়েসওভার (কোনো বর্ডার বা লাইন ছাড়া) */
     #voiceover-caption-wrap {
       position: absolute;
-      bottom: 52px;
+      bottom: 54px;
       left: 16px;
       right: 16px;
       z-index: 9;
@@ -174,36 +173,25 @@
       pointer-events: none;
     }
 
-    .vo-caption-box {
-      background: rgba(6, 10, 18, 0.84);
-      border: 1px solid rgba(255, 210, 76, 0.28);
-      backdrop-filter: blur(8px);
-      padding: 10px 16px;
-      border-radius: 8px;
-      text-align: center;
-      line-height: 1.55;
-      max-width: 94%;
-    }
-
-    .vo-word {
+    .vo-two-word {
       display: inline-block;
-      font-size: 16.5px;
+      font-size: 20px;
       font-weight: 700;
-      color: rgba(241, 245, 249, 0.62);
-      padding: 1px 5px;
-      margin: 1px 2px;
-      border-radius: 4px;
-      transition: background-color 0.14s ease, color 0.14s ease, transform 0.14s ease;
-    }
-
-    .vo-word.spoken {
-      color: #f8fafc;
-    }
-
-    .vo-word.active {
       background: var(--highlight-yellow);
       color: var(--highlight-text);
-      transform: scale(1.06);
+      padding: 4px 12px;
+      border-radius: 5px;
+      border: none;
+      box-shadow: none;
+      text-decoration: none;
+      opacity: 0;
+      transform: translateY(6px) scale(0.96);
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+
+    .vo-two-word.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
     }
 
     /* HUD কলআউট ওভারলে লেয়ার */
@@ -330,7 +318,7 @@
     <div id="scene-title-wrap"></div>
     <div id="canvas-container"></div>
     <div id="callout-layer"></div>
-    <!-- নিচে হাইলাইট ভয়েসওভার ক্যাপশন -->
+    <!-- নিচে একসাথে মাত্র দুটি শব্দের সিকোয়েন্সিয়াল ভয়েসওভার -->
     <div id="voiceover-caption-wrap"></div>
   </div>
 
@@ -424,7 +412,7 @@
 
     window.addEventListener('pointerdown', () => ensureAudio(), { once: true });
 
-    // ২. সিন কনফিগারেশন (টপ টাইটেল + নিচের ভয়েসওভার ক্যাপশনসহ)
+    // ২. সিন কনফিগারেশন (প্রতিটি সিনের সব ভয়েস কথা শেষ হলে পরের সিনে যাবে)
     const SCENES = [
       {
         id: 'overview',
@@ -434,7 +422,7 @@
         camPos: [9.8, 7.4, 10.4],
         target: [0, 0, 0],
         headline: 'সুপারফাস্ট স্টোরেজ প্রযুক্তি NVMe SSD',
-        voiceover: 'সাধারণ হার্ডড্রাইভের চেয়ে কয়েকগুণ দ্রুতগতির আধুনিক স্টোরেজ হলো এই NVMe M.2 SSD।'
+        voiceover: 'সাধারণ হার্ডড্রাইভের চেয়ে কয়েকগুণ দ্রুতগতির স্টোরেজ NVMe SSD'
       },
       {
         id: 'connector',
@@ -445,7 +433,7 @@
         target: [-2.22, 0.08, 0.05],
         title: 'M.2 গোল্ড কানেক্টর পিন',
         headline: 'হাই-স্পিড ডেটা ট্রান্সফার গোল্ড কানেক্টর',
-        voiceover: 'এর সামনে থাকা গোল্ড প্লেটেড M.2 পিন সরাসরি মাদারবোর্ডের PCIe লেনে যুক্ত হয়ে দ্রুত ডেটা আদান-প্রদান করে।'
+        voiceover: 'গোল্ড কানেক্টর পিন মাদারবোর্ডে যুক্ত হয়ে দ্রুত ডেটা পাঠায়'
       },
       {
         id: 'heatsink',
@@ -456,7 +444,7 @@
         target: [0.15, 0.36, 0.1],
         title: 'CNC অ্যালুমিনিয়াম হিটসিঙ্ক',
         headline: 'উন্নত তাপ নিয়ন্ত্রণ অ্যালুমিনিয়াম হিটসিঙ্ক',
-        voiceover: 'ভারী কাজের সময় অতিরিক্ত তাপ কমিয়ে পারফরম্যান্স স্থির রাখতে ওপরে রয়েছে এই অ্যালুমিনিয়াম হিটসিঙ্ক।'
+        voiceover: 'অ্যালুমিনিয়াম হিটসিঙ্ক অতিরিক্ত তাপ কমিয়ে গতি স্থির রাখে'
       },
       {
         id: 'controller',
@@ -467,7 +455,7 @@
         target: [-1.12, 0.22, -0.02],
         title: 'প্রাইমারি কন্ট্রোলার চিপ',
         headline: 'স্মার্ট ডেটা প্রসেসিং কন্ট্রোলার চিপ',
-        voiceover: 'SSD-এর মূল মস্তিষ্ক হিসেবে কাজ করে এই কন্ট্রোলার চিপ, যা সব ফাইল রিড ও রাইট পরিচালনা করে।'
+        voiceover: 'কন্ট্রোলার চিপ সব ফাইল রিড রাইট নিয়ন্ত্রণ করে'
       },
       {
         id: 'dram',
@@ -478,7 +466,7 @@
         target: [-0.22, 0.22, 0.22],
         title: 'DRAM ক্যাশ মেমোরি',
         headline: 'তাৎক্ষণিক ফাইল অ্যাক্সেস ক্যাশ মেমোরি',
-        voiceover: 'ফাইলের ঠিকানা মুহূর্তেই খুঁজে বের করতে এবং গতি বাড়াতে পাশে থাকে উচ্চগতির DRAM ক্যাশ মেমোরি।'
+        voiceover: 'DRAM ক্যাশ দ্রুত ফাইল খুঁজে গতি বাড়ায়'
       },
       {
         id: 'nand',
@@ -489,7 +477,7 @@
         target: [1.22, 0.22, 0],
         title: '3D NAND ফ্ল্যাশ স্টোরেজ',
         headline: 'বৃহৎ ও নিরাপদ ফ্ল্যাশ স্টোরেজ',
-        voiceover: 'আপনার সব সফটওয়্যার, ভিডিও এবং গুরুত্বপূর্ণ ফাইল স্থায়ীভাবে জমা থাকে এই 3D NAND ফ্ল্যাশ চিপে।'
+        voiceover: '3D NAND চিপে সব ফাইল নিরাপদে জমা থাকে'
       },
       {
         id: 'exploded_all',
@@ -499,7 +487,7 @@
         camPos: [9.6, 7.6, 10.1],
         target: [0, 0.22, 0],
         headline: 'সম্পূর্ণ হার্ডওয়্যার আর্কিটেকচার এক্সপ্লোডেড ভিউ',
-        voiceover: 'হিটসিঙ্ক, কন্ট্রোলার, DRAM এবং NAND চিপের সমন্বয়ে তৈরি হয় একটি সম্পূর্ণ সুপারফাস্ট NVMe SSD।'
+        voiceover: 'সব চিপ মিলে সম্পূর্ণ NVMe SSD তৈরি হয়'
       }
     ];
 
@@ -531,41 +519,41 @@
       h1.classList.add('animate-in');
     }
 
-    // নিচের ভয়েসওভার ক্যাপশন রেন্ডার ও শব্দে-শব্দে সলিড হলুদ হাইলাইট অ্যানিমেশন
+    // নিচের ২-শব্দ সিকোয়েন্সিয়াল ভয়েসওভার কন্ট্রোলার (এক সিনের সব ২-শব্দ শেষ হলেই পরের সিন)
     const voCaptionWrap = document.getElementById('voiceover-caption-wrap');
-    let voWordElements = [];
+    let voChunks = [];
+    let currentChunkIdx = -1;
+    let chunkTimer = 0;
+    const CHUNK_DURATION = 1.05; // প্রতিটি ২-শব্দের ধাপ দেখানোর সময় (সেকেন্ড)
+    let voBadgeEl = null;
 
-    function renderVoiceoverCaption(sentence) {
-      if (!sentence) {
-        voCaptionWrap.innerHTML = '';
-        voWordElements = [];
-        return;
+    function setVoiceoverChunks(sentence) {
+      const words = (sentence || '').trim().split(/\s+/).filter(Boolean);
+      voChunks = [];
+      for (let i = 0; i < words.length; i += 2) {
+        voChunks.push(words.slice(i, i + 2).join(' '));
       }
-      const words = sentence.trim().split(/\s+/);
-      const box = document.createElement('div');
-      box.className = 'vo-caption-box';
-
-      voWordElements = words.map((w, idx) => {
-        const span = document.createElement('span');
-        span.className = 'vo-word' + (idx === 0 ? ' active' : '');
-        span.textContent = w;
-        box.appendChild(span);
-        return span;
-      });
-
-      voCaptionWrap.innerHTML = '';
-      voCaptionWrap.appendChild(box);
+      if (!voChunks.length) {
+        voChunks = [''];
+      }
+      currentChunkIdx = -1;
+      chunkTimer = CHUNK_DURATION; // শুরুতেই প্রথম ২ শব্দ দেখানোর জন্য
     }
 
-    function updateVoiceoverHighlight(progressRatio) {
-      if (!voWordElements.length) return;
-      const total = voWordElements.length;
-      const activeIdx = Math.min(Math.floor(progressRatio * total), total - 1);
+    function showVoiceoverChunk(text) {
+      voCaptionWrap.innerHTML = '';
+      if (!text) {
+        voBadgeEl = null;
+        return;
+      }
+      const span = document.createElement('span');
+      span.className = 'vo-two-word';
+      span.textContent = text;
+      voCaptionWrap.appendChild(span);
+      voBadgeEl = span;
 
-      voWordElements.forEach((el, idx) => {
-        el.classList.toggle('active', idx === activeIdx);
-        el.classList.toggle('spoken', idx < activeIdx);
-      });
+      void span.offsetWidth;
+      span.classList.add('show');
     }
 
     // ৩. Three.js সিন, ক্যামেরা ও রেন্ডারার সেটআপ (9:16 রিল স্টেজ অনুযায়ী)
@@ -853,29 +841,23 @@
           <div class="callout-title">${sc.title}</div>
         </div>
       `;
-      el.addEventListener('click', () => goToScene(index, false));
+      el.addEventListener('click', () => goToScene(index));
       calloutLayer.appendChild(el);
       calloutElements[sc.partKey] = el;
     });
 
-    // ৮. অটো সিন ও অ্যানিমেশন কন্ট্রোল
+    // ৮. সিন ও ২-শব্দ ভয়েসওভার সিকোয়েন্স কন্ট্রোল
     let currentSceneIdx = 0;
     let isExploded = false;
-    let sceneTimer = 0;
-    const SCENE_DURATION = 4.6;
 
     const desiredCamPos = new THREE.Vector3(...SCENES[0].camPos);
     const desiredTarget = new THREE.Vector3(...SCENES[0].target);
     let isTransitioning = true;
 
-    function goToScene(index, fromAuto = false) {
+    function goToScene(index) {
       const prevIdx = currentSceneIdx;
       currentSceneIdx = index;
       const sc = SCENES[index];
-
-      if (!fromAuto) {
-        sceneTimer = 0;
-      }
 
       if (prevIdx !== index) {
         playZoomSound(sc.zoomType);
@@ -887,7 +869,7 @@
       isTransitioning = true;
 
       renderSceneHeadline(sc.headline);
-      renderVoiceoverCaption(sc.voiceover);
+      setVoiceoverChunks(sc.voiceover);
 
       Object.keys(calloutElements).forEach(key => {
         calloutElements[key].classList.toggle('visible', key === sc.partKey);
@@ -924,7 +906,7 @@
         const clickedKey = hits[0].object.userData.partKey;
         const foundIdx = SCENES.findIndex(s => s.partKey === clickedKey);
         if (foundIdx !== -1) {
-          goToScene(foundIdx, false);
+          goToScene(foundIdx);
         }
       }
     });
@@ -983,15 +965,19 @@
       ctrlNanoGlow.scale.set(borderPulse, 1, borderPulse);
       dramNanoGlow.scale.set(borderPulse, 1, borderPulse);
 
-      // অটো সিন টাইমার ও নিচের ভয়েসওভার হাইলাইট অগ্রগতি
-      sceneTimer += delta;
-      const voProgress = Math.min(sceneTimer / (SCENE_DURATION * 0.9), 1);
-      updateVoiceoverHighlight(voProgress);
-
-      if (sceneTimer >= SCENE_DURATION) {
-        sceneTimer = 0;
-        const nextIdx = (currentSceneIdx + 1) % SCENES.length;
-        goToScene(nextIdx, true);
+      // বর্তমান সিনের ২-শব্দের ভয়েসওভার ধাপ চালানো; সব শেষ হলে পরবর্তী সিনে যাওয়া
+      chunkTimer += delta;
+      if (chunkTimer >= CHUNK_DURATION) {
+        chunkTimer = 0;
+        currentChunkIdx += 1;
+        if (currentChunkIdx < voChunks.length) {
+          showVoiceoverChunk(voChunks[currentChunkIdx]);
+        } else {
+          const nextIdx = (currentSceneIdx + 1) % SCENES.length;
+          goToScene(nextIdx);
+          currentChunkIdx = 0;
+          showVoiceoverChunk(voChunks[0]);
+        }
       }
 
       const targetHsY = isExploded ? 0.85 : 0.0;
@@ -1030,7 +1016,10 @@
       renderer.setSize(width, height);
     });
 
-    goToScene(0, true);
+    goToScene(0);
+    currentChunkIdx = 0;
+    showVoiceoverChunk(voChunks[0]);
+    chunkTimer = 0;
     camera.position.copy(desiredCamPos);
     animate();
   </script>
