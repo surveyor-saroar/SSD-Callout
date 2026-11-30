@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3D NVMe SSD — ভয়েস 4.5s অফসেট ও টাচ Play/Pause</title>
+  <title>3D NVMe SSD — ৯:১৬ রিল ও দ্রুত ভয়েস হাইলাইট</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@600;700&display=swap" rel="stylesheet">
@@ -28,68 +28,50 @@
       background: var(--bg-dark);
       font-family: 'Hind Siliguri', sans-serif;
       overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      position: relative;
     }
 
-    #reel-stage {
-      position: relative;
+    /* ফুল-স্ক্রিন ব্যাকগ্রাউন্ড লেয়ার (কোনো বর্ডার নেই) */
+    #full-bg {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
       height: 100vh;
-      max-height: 100vh;
+      background: radial-gradient(circle at 50% 42%, #0c182b 0%, var(--bg-dark) 75%);
+      z-index: 0;
+      pointer-events: none;
+      border: none;
+    }
+
+    /* ৯:১৬ রিল স্টেজ (বর্ডারহীন, ফুল-স্ক্রিন ব্যাকগ্রাউন্ডের ওপর সেন্টার্ড) */
+    #reel-stage {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      height: 100vh;
+      width: calc(100vh * 9 / 16);
       max-width: 100vw;
-      aspect-ratio: 9 / 16;
-      background: var(--bg-dark);
+      background: transparent;
+      border: none;
+      box-shadow: none;
       overflow: hidden;
+      z-index: 1;
     }
 
     @media (max-aspect-ratio: 9/16) {
       #reel-stage {
         width: 100vw;
-        height: auto;
+        height: calc(100vw * 16 / 9);
+        max-height: 100vh;
       }
-    }
-
-    /* একদম উপরে প্রতিটি সিনের টাইমকোড ও প্লে/পজ স্ট্যাটাস */
-    #top-hud-bar {
-      position: absolute;
-      top: 12px;
-      left: 14px;
-      right: 14px;
-      z-index: 12;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      pointer-events: none;
-    }
-
-    .hud-pill {
-      background: rgba(9, 14, 23, 0.86);
-      border: 1px solid rgba(0, 240, 255, 0.35);
-      color: #f8fafc;
-      font-size: 13px;
-      font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 6px;
-      backdrop-filter: blur(6px);
-      white-space: nowrap;
-    }
-
-    .hud-pill.state-playing {
-      border-color: rgba(74, 222, 128, 0.65);
-      color: #86efac;
-    }
-
-    .hud-pill.state-paused {
-      border-color: rgba(251, 191, 36, 0.7);
-      color: #fde047;
     }
 
     #canvas-container {
       position: absolute;
       inset: 0;
       z-index: 1;
+      border: none;
       cursor: grab;
     }
 
@@ -122,7 +104,7 @@
     }
 
     .scene-headline.animate-in {
-      animation: headlineEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: headlineEnter 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     @keyframes headlineEnter {
@@ -167,11 +149,11 @@
     }
 
     .scene-headline.animate-in .hl-words {
-      animation: hlTextColor 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.32s forwards;
+      animation: hlTextColor 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0.28s forwards;
     }
 
     .scene-headline.animate-in .hl-words::before {
-      animation: hlBarSweep 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.32s forwards;
+      animation: hlBarSweep 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0.28s forwards;
     }
 
     @keyframes hlBarSweep {
@@ -184,7 +166,7 @@
     }
 
     @keyframes hlTextColor {
-      0%, 25% {
+      0%, 20% {
         color: #f8fafc;
       }
       100% {
@@ -221,14 +203,14 @@
       border: none;
       padding: 3px 2px;
       opacity: 0;
-      transform: translateY(7px);
-      animation: voLeftEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      transform: translateY(6px);
+      animation: voLeftEnter 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     @keyframes voLeftEnter {
       from {
         opacity: 0;
-        transform: translateY(7px);
+        transform: translateY(6px);
       }
       to {
         opacity: 1;
@@ -236,6 +218,7 @@
       }
     }
 
+    /* আরও দ্রুত ভয়েস হাইলাইট অ্যানিমেশন (~২% দ্রুত/তাৎক্ষণিক রেসপন্স) */
     .vo-word-right {
       position: relative;
       display: inline-block;
@@ -244,10 +227,10 @@
       border-radius: 5px;
       z-index: 1;
       opacity: 0;
-      transform: translateY(7px);
+      transform: translateY(6px);
       animation:
-        voLeftEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0.08s forwards,
-        voRightText 0.36s cubic-bezier(0.22, 1, 0.36, 1) 0.16s forwards;
+        voLeftEnter 0.2s cubic-bezier(0.22, 1, 0.36, 1) 0.02s forwards,
+        voRightText 0.22s cubic-bezier(0.22, 1, 0.36, 1) 0.03s forwards;
     }
 
     .vo-word-right::before {
@@ -259,11 +242,11 @@
       z-index: -1;
       transform: scaleX(0);
       transform-origin: left center;
-      animation: hlBarSweep 0.36s cubic-bezier(0.22, 1, 0.36, 1) 0.16s forwards;
+      animation: hlBarSweep 0.22s cubic-bezier(0.22, 1, 0.36, 1) 0.03s forwards;
     }
 
     @keyframes voRightText {
-      0%, 25% {
+      0%, 15% {
         color: #f8fafc;
       }
       100% {
@@ -386,13 +369,10 @@
   </style>
 </head>
 <body>
+  <div id="full-bg"></div>
   <audio id="voice-audio" src="Audi ssd.aac" preload="auto"></audio>
 
   <div id="reel-stage">
-    <div id="top-hud-bar">
-      <div id="scene-timecode-display" class="hud-pill">সিন ১/৭ • 00:00.0 [00:00.0 - 00:03.9]</div>
-      <div id="play-pause-status" class="hud-pill state-playing">চালু (টাচে পজ)</div>
-    </div>
     <div id="scene-title-wrap"></div>
     <div id="canvas-container"></div>
     <div id="callout-layer"></div>
@@ -405,32 +385,14 @@
   <script>
     let audioCtx = null;
     const SOUND_BOOST = 1.2;
-    const VOICE_START_OFFSET = 4.5; // অডিও ফাইলের শুরুর ৪.৫ সেকেন্ড পেছনে নিয়ে শুরু
+    const VOICE_START_OFFSET = 4.5;
     const voiceAudio = document.getElementById('voice-audio');
     let isPlaying = true;
-
-    const statusBadgeEl = document.getElementById('play-pause-status');
-    const timecodeDisplayEl = document.getElementById('scene-timecode-display');
-
-    function updatePlayStatusUI() {
-      if (!statusBadgeEl) return;
-      if (isPlaying) {
-        statusBadgeEl.textContent = 'চালু (টাচে পজ)';
-        statusBadgeEl.className = 'hud-pill state-playing';
-      } else {
-        statusBadgeEl.textContent = 'পজ (টাচে শুরু)';
-        statusBadgeEl.className = 'hud-pill state-paused';
-      }
-    }
 
     function applyVoiceOffset() {
       if (!voiceAudio) return;
       try {
-        if (Number.isFinite(voiceAudio.duration) && voiceAudio.duration > VOICE_START_OFFSET) {
-          voiceAudio.currentTime = VOICE_START_OFFSET;
-        } else {
-          voiceAudio.currentTime = VOICE_START_OFFSET;
-        }
+        voiceAudio.currentTime = VOICE_START_OFFSET;
       } catch (e) {}
     }
 
@@ -538,7 +500,6 @@
 
     function togglePlayPause() {
       isPlaying = !isPlaying;
-      updatePlayStatusUI();
       if (isPlaying) {
         ensureAudio();
         playVoiceFromOffset(false);
@@ -547,15 +508,6 @@
           if (voiceAudio) voiceAudio.pause();
         } catch (e) {}
       }
-    }
-
-    function formatTimecode(sec) {
-      const safe = Math.max(0, sec);
-      const mins = Math.floor(safe / 60);
-      const rem = safe % 60;
-      const whole = Math.floor(rem);
-      const tenths = Math.floor((rem - whole) * 10);
-      return `${String(mins).padStart(2, '0')}:${String(whole).padStart(2, '0')}.${tenths}`;
     }
 
     const SCENES = [
@@ -669,25 +621,6 @@
     let chunkTimer = 0;
     const CHUNK_DURATION = 1.15;
 
-    const sceneTimeRanges = [];
-    (() => {
-      let cursor = 0;
-      SCENES.forEach(sc => {
-        const wCount = (sc.voiceover || '').trim().split(/\s+/).filter(Boolean).length;
-        const steps = Math.max(1, Math.ceil(wCount / 2));
-        const dur = steps * CHUNK_DURATION;
-        sceneTimeRanges.push({ start: cursor, end: cursor + dur, duration: dur });
-        cursor += dur;
-      });
-    })();
-
-    function updateTopTimecode(sceneIdx, elapsedInScene) {
-      if (!timecodeDisplayEl) return;
-      const range = sceneTimeRanges[sceneIdx] || { start: 0, end: 0, duration: 1 };
-      const nowSec = range.start + Math.min(elapsedInScene, range.duration || 0);
-      timecodeDisplayEl.textContent = `সিন ${sceneIdx + 1}/${SCENES.length} • ${formatTimecode(nowSec)} [${formatTimecode(range.start)} - ${formatTimecode(range.end)}]`;
-    }
-
     function setVoiceoverChunks(sentence) {
       const words = (sentence || '').trim().split(/\s+/).filter(Boolean);
       voChunks = [];
@@ -734,9 +667,12 @@
     const scene = new THREE.Scene();
 
     function getStageSize() {
+      const h = window.innerHeight;
+      const w = Math.min(window.innerWidth, h * (9 / 16));
+      const finalH = window.innerWidth / window.innerHeight < 9 / 16 ? Math.min(h, window.innerWidth * (16 / 9)) : h;
       return {
-        width: stage.clientWidth || window.innerHeight * (9 / 16),
-        height: stage.clientHeight || window.innerHeight
+        width: stage.clientWidth || w,
+        height: stage.clientHeight || finalH
       };
     }
 
@@ -1013,7 +949,6 @@
 
     let currentSceneIdx = 0;
     let isExploded = false;
-    let sceneElapsed = 0;
 
     const desiredCamPos = new THREE.Vector3(...SCENES[0].camPos);
     const desiredTarget = new THREE.Vector3(...SCENES[0].target);
@@ -1022,7 +957,6 @@
     function goToScene(index) {
       const prevIdx = currentSceneIdx;
       currentSceneIdx = index;
-      sceneElapsed = 0;
       const sc = SCENES[index];
 
       if (prevIdx !== index) {
@@ -1036,7 +970,6 @@
 
       renderSceneHeadline(sc.headline);
       setVoiceoverChunks(sc.voiceover);
-      updateTopTimecode(currentSceneIdx, 0);
 
       Object.keys(calloutElements).forEach(key => {
         calloutElements[key].classList.toggle('visible', key === sc.partKey);
@@ -1121,8 +1054,6 @@
       const elapsed = clock.getElapsedTime();
 
       if (isPlaying) {
-        sceneElapsed += delta;
-
         nanoGlowHaloMat.opacity = 0.24 + Math.sin(elapsed * 8.0) * 0.22;
         nanoTraceMat.opacity = 0.48 + Math.sin(elapsed * 6.5) * 0.22;
 
@@ -1139,8 +1070,6 @@
         const borderPulse = 1.0 + Math.sin(elapsed * 7.5) * 0.035;
         ctrlNanoGlow.scale.set(borderPulse, 1, borderPulse);
         dramNanoGlow.scale.set(borderPulse, 1, borderPulse);
-
-        updateTopTimecode(currentSceneIdx, sceneElapsed);
 
         chunkTimer += delta;
         if (chunkTimer >= CHUNK_DURATION) {
@@ -1196,7 +1125,6 @@
       renderer.setSize(width, height);
     });
 
-    updatePlayStatusUI();
     goToScene(0);
     currentChunkIdx = 0;
     showVoiceoverChunk(voChunks[0]);
