@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3D NVMe SSD — রিল ভার্সন</title>
+  <title>3D NVMe SSD — রিল ভার্সন (১/১ গ্রিড)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@600;700&display=swap" rel="stylesheet">
@@ -350,7 +350,19 @@
     pointLight.position.set(0, 1.8, 0.8);
     scene.add(pointLight);
 
-    // ৫. ৩ডি NVMe SSD মডেল (ম্যাট ফিনিশ + বর্ধিত চলাচলযুক্ত নানো গ্লো)
+    // ৫. নিচের ১/১ (1 × 1 ইউনিট) ৩ডি ব্যাকগ্রাউন্ড ফ্লোর গ্রিড
+    const floorGroup = new THREE.Group();
+    floorGroup.position.y = -1.15;
+
+    // 36 × 36 ইউনিট ক্ষেত্রকে 36 ভাগে ভাগ করায় প্রতিটি ঘর একদম 1 × 1 (1/1) সাইজের হয়েছে
+    const grid1x1 = new THREE.GridHelper(36, 36, 0x00f0ff, 0x38bdf8);
+    grid1x1.material.opacity = 0.22;
+    grid1x1.material.transparent = true;
+    floorGroup.add(grid1x1);
+
+    scene.add(floorGroup);
+
+    // ৬. ৩ডি NVMe SSD মডেল (ম্যাট ফিনিশ + বর্ধিত চলাচলযুক্ত নানো গ্লো)
     const ssdGroup = new THREE.Group();
     scene.add(ssdGroup);
 
@@ -565,7 +577,7 @@
 
     ssdGroup.add(heatsinkGroup);
 
-    // ৬. মিনিমাল কলআউট DOM তৈরি
+    // ৭. মিনিমাল কলআউট DOM তৈরি
     const calloutLayer = document.getElementById('callout-layer');
     const calloutElements = {};
 
@@ -587,7 +599,7 @@
       calloutElements[sc.partKey] = el;
     });
 
-    // ৭. অটো সিন ও অ্যানিমেশন কন্ট্রোল
+    // ৮. অটো সিন ও অ্যানিমেশন কন্ট্রোল
     let currentSceneIdx = 0;
     let isExploded = false;
     let sceneTimer = 0;
@@ -597,7 +609,6 @@
     const desiredTarget = new THREE.Vector3(...SCENES[0].target);
     let isTransitioning = true;
 
-    // স্ক্রিন রেশিও অনুযায়ী রিল (9:16) অটো-ফিট অ্যাডজাস্টমেন্ট
     function getReelAdjustedCamPos(basePos) {
       const aspect = window.innerWidth / window.innerHeight;
       const scaleFactor = aspect < 0.85 ? (0.85 / Math.max(aspect, 0.45)) * 0.82 : 0.92;
