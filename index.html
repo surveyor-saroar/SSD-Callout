@@ -3,18 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3D আইসোমেট্রিক NVMe SSD — সব লাইট ও নানো গ্লো লেবেল</title>
+  <title>3D NVMe SSD — রিল ভার্সন</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg-dark: #05080f;
-      --panel-bg: rgba(10, 15, 24, 0.88);
-      --border-subtle: rgba(148, 163, 184, 0.25);
       --nano-cyan: #00f0ff;
-      --text-main: #f1f5f9;
-      --text-muted: #94a3b8;
     }
 
     * {
@@ -26,7 +22,6 @@
 
     body {
       background: #060a12;
-      color: var(--text-main);
       font-family: 'Hind Siliguri', sans-serif;
       overflow: hidden;
       width: 100vw;
@@ -42,136 +37,6 @@
 
     #canvas-container:active {
       cursor: grabbing;
-    }
-
-    /* স্পষ্ট 2/2 ইঞ্জিনিয়ারিং গ্রাফ গ্রিড */
-    .grid-overlay {
-      position: fixed;
-      inset: 0;
-      background-image:
-        linear-gradient(rgba(0, 240, 255, 0.085) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0, 240, 255, 0.085) 1px, transparent 1px),
-        linear-gradient(rgba(148, 163, 184, 0.045) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
-      background-size: 80px 80px, 80px 80px, 40px 40px, 40px 40px;
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    /* টপ হেডার বার */
-    .hud-header {
-      position: fixed;
-      top: 16px;
-      left: 20px;
-      right: 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      z-index: 10;
-      pointer-events: none;
-    }
-
-    .title-card {
-      background: var(--panel-bg);
-      border: 1px solid var(--border-subtle);
-      backdrop-filter: blur(8px);
-      padding: 10px 16px;
-      border-left: 3px solid var(--nano-cyan);
-      flex-shrink: 0;
-    }
-
-    .title-card h1 {
-      font-size: 18px;
-      font-weight: 700;
-      line-height: 1.25;
-    }
-
-    .title-card p {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .controls-stack {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 8px;
-      pointer-events: auto;
-    }
-
-    .status-controls,
-    .light-toggles {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      gap: 6px;
-    }
-
-    .btn-hud {
-      background: var(--panel-bg);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-main);
-      font-family: 'Hind Siliguri', sans-serif;
-      font-size: 13px;
-      font-weight: 600;
-      padding: 6px 12px;
-      cursor: pointer;
-      backdrop-filter: blur(8px);
-      transition: all 0.2s ease;
-    }
-
-    .btn-hud:hover {
-      border-color: var(--nano-cyan);
-      background: rgba(0, 240, 255, 0.1);
-    }
-
-    .btn-hud.active {
-      background: rgba(0, 240, 255, 0.16);
-      border-color: var(--nano-cyan);
-      color: var(--nano-cyan);
-    }
-
-    .btn-light.off {
-      opacity: 0.45;
-      border-style: dashed;
-      color: var(--text-muted);
-    }
-
-    /* ৩ডি স্পেসে প্রতিটি আলোর নাম দেখানোর লেবেল ব্যাজ */
-    #light-label-layer {
-      position: fixed;
-      inset: 0;
-      z-index: 5;
-      pointer-events: none;
-    }
-
-    .light-tag {
-      position: absolute;
-      transform: translate(-50%, -50%);
-      background: rgba(9, 15, 26, 0.88);
-      border: 1px solid rgba(0, 240, 255, 0.55);
-      color: #e2e8f0;
-      font-size: 11.5px;
-      font-weight: 600;
-      padding: 3px 8px;
-      white-space: nowrap;
-      transition: opacity 0.25s ease;
-    }
-
-    .light-tag .dot {
-      display: inline-block;
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      margin-right: 5px;
-      vertical-align: middle;
-    }
-
-    .light-tag.muted {
-      opacity: 0.28;
-      text-decoration: line-through;
     }
 
     /* HUD কলআউট ওভারলে লেয়ার */
@@ -194,6 +59,7 @@
       opacity: 1;
     }
 
+    /* নানো গ্লো যুক্ত বর্গাকার অ্যাঙ্কর পয়েন্ট */
     .anchor-square {
       position: absolute;
       left: -6px;
@@ -218,6 +84,7 @@
       50% { transform: scale(1.25); opacity: 1; }
     }
 
+    /* ৪৫° ডায়াগোনাল লিডার লাইন */
     .leader-svg {
       position: absolute;
       left: 0;
@@ -241,6 +108,7 @@
       stroke-dashoffset: 0;
     }
 
+    /* মিনিমাল পরিচ্ছন্ন কলআউট বক্স */
     .callout-box {
       position: relative;
       margin-left: 72px;
@@ -287,104 +155,11 @@
       color: #f8fafc;
       letter-spacing: 0.3px;
     }
-
-    /* বটম সিন নেভিগেশন বার */
-    .scene-dock {
-      position: fixed;
-      bottom: 18px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 10;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-      background: var(--panel-bg);
-      border: 1px solid var(--border-subtle);
-      padding: 8px 12px;
-      backdrop-filter: blur(10px);
-      max-width: 95vw;
-    }
-
-    .scene-btn {
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      color: var(--text-muted);
-      font-family: 'Hind Siliguri', sans-serif;
-      font-size: 13px;
-      font-weight: 600;
-      padding: 6px 12px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .scene-btn:hover {
-      color: #ffffff;
-      border-color: rgba(0, 240, 255, 0.45);
-    }
-
-    .scene-btn.active {
-      background: var(--nano-cyan);
-      color: #041019;
-      border-color: var(--nano-cyan);
-      font-weight: 700;
-    }
-
-    .auto-progress {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      height: 3px;
-      background: var(--nano-cyan);
-      width: 0%;
-      z-index: 12;
-      transition: width 0.1s linear;
-    }
-
-    @media (max-width: 900px) {
-      .hud-header { flex-direction: column; align-items: stretch; }
-      .controls-stack { align-items: flex-start; }
-      .status-controls, .light-toggles { justify-content: flex-start; }
-    }
   </style>
 </head>
 <body>
-  <div class="grid-overlay"></div>
   <div id="canvas-container"></div>
-  <div id="light-label-layer"></div>
-
-  <!-- হেডার -->
-  <header class="hud-header">
-    <div class="title-card">
-      <h1>NVMe M.2 SSD — ৫ প্রকার আলো ও নানো গ্লো</h1>
-      <p>প্রতিটি আলোর পাশে নাম দেওয়া আছে • যেকোনো লাইট বাটনে ক্লিক করে আলাদাভাবে অন/অফ করে যাচাই করুন</p>
-    </div>
-
-    <div class="controls-stack">
-      <div class="status-controls">
-        <button id="btn-labels" class="btn-hud active">🏷️ আলোর নাম: চালু</button>
-        <button id="btn-sound" class="btn-hud active">🔊 সাউন্ড: চালু</button>
-        <button id="btn-auto" class="btn-hud active">▶ অটো সিন: চালু</button>
-        <button id="btn-explode" class="btn-hud">❖ এক্সপ্লোডেড ভিউ</button>
-      </div>
-
-      <!-- ৫টি আলোর আলাদা কন্ট্রোল বাটন -->
-      <div class="light-toggles">
-        <button class="btn-hud btn-light active" data-light="ambient">১. অ্যাম্বিয়েন্ট লাইট</button>
-        <button class="btn-hud btn-light active" data-light="directional">২. ডিরেকশনাল লাইট</button>
-        <button class="btn-hud btn-light active" data-light="rim">৩. রিম লাইট</button>
-        <button class="btn-hud btn-light active" data-light="point">৪. পয়েন্ট লাইট</button>
-        <button class="btn-hud btn-light active" data-light="nano">৫. নানো গ্লো</button>
-      </div>
-    </div>
-  </header>
-
-  <!-- কলআউট ওভারলে -->
   <div id="callout-layer"></div>
-
-  <!-- নিচের সিন সিলেক্টর বাটন -->
-  <nav class="scene-dock" id="scene-dock"></nav>
-  <div class="auto-progress" id="auto-progress"></div>
 
   <!-- Three.js ও OrbitControls CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -393,7 +168,6 @@
   <script>
     // ১. Web Audio API সাউন্ড সিন্থেসাইজার (জুম-ইন ও জুম-আউট সাউন্ড)
     let audioCtx = null;
-    let isSoundEnabled = true;
 
     function ensureAudio() {
       if (!audioCtx) {
@@ -406,7 +180,6 @@
     }
 
     function playZoomSound(type = 'in') {
-      if (!isSoundEnabled) return;
       try {
         ensureAudio();
         const now = audioCtx.currentTime;
@@ -478,74 +251,67 @@
 
     window.addEventListener('pointerdown', () => ensureAudio(), { once: true });
 
-    // ২. সিন এবং মিনিমাল বাংলা টাইটেল ডেটা
+    // ২. সিন কনফিগারেশন (ভার্টিক্যাল 9:16 রিল ফ্রেমিংয়ের উপযোগী ক্যামেরা দূরত্বসহ)
     const SCENES = [
       {
         id: 'overview',
-        label: 'সম্পূর্ণ ভিউ',
         partKey: null,
         exploded: false,
         zoomType: 'out',
-        camPos: [6.8, 5.2, 7.2],
+        camPos: [9.2, 7.0, 9.8],
         target: [0, 0, 0]
       },
       {
         id: 'connector',
-        label: 'M.2 কানেক্টর',
         partKey: 'connector',
         exploded: false,
         zoomType: 'in',
-        camPos: [-2.85, 1.35, 1.85],
+        camPos: [-3.4, 1.85, 2.6],
         target: [-2.22, 0.08, 0.05],
         title: 'M.2 গোল্ড কানেক্টর পিন'
       },
       {
         id: 'heatsink',
-        label: 'কুলিং হিটসিঙ্ক',
         partKey: 'heatsink',
         exploded: false,
         zoomType: 'in',
-        camPos: [1.55, 2.05, 2.35],
+        camPos: [2.3, 2.9, 3.4],
         target: [0.15, 0.36, 0.1],
         title: 'CNC অ্যালুমিনিয়াম হিটসিঙ্ক'
       },
       {
         id: 'controller',
-        label: 'কন্ট্রোলার চিপ',
         partKey: 'controller',
         exploded: true,
         zoomType: 'in',
-        camPos: [-1.45, 1.65, 1.75],
+        camPos: [-1.85, 2.25, 2.55],
         target: [-1.12, 0.22, -0.02],
         title: 'প্রাইমারি কন্ট্রোলার চিপ'
       },
       {
         id: 'dram',
-        label: 'DRAM ক্যাশ',
         partKey: 'dram',
         exploded: true,
         zoomType: 'in',
-        camPos: [0.25, 1.55, 1.65],
+        camPos: [0.45, 2.15, 2.45],
         target: [-0.22, 0.22, 0.22],
         title: 'DRAM ক্যাশ মেমোরি'
       },
       {
         id: 'nand',
-        label: 'NAND ফ্ল্যাশ',
         partKey: 'nand',
         exploded: true,
         zoomType: 'in',
-        camPos: [2.25, 1.65, 1.85],
+        camPos: [2.95, 2.35, 2.75],
         target: [1.22, 0.22, 0],
         title: '3D NAND ফ্ল্যাশ স্টোরেজ'
       },
       {
         id: 'exploded_all',
-        label: 'এক্সপ্লোডেড ভিউ',
         partKey: null,
         exploded: true,
         zoomType: 'out',
-        camPos: [6.6, 5.4, 7.0],
+        camPos: [9.0, 7.2, 9.5],
         target: [0, 0.22, 0]
       }
     ];
@@ -554,8 +320,8 @@
     const container = document.getElementById('canvas-container');
     const scene = new THREE.Scene();
 
-    const camera = new THREE.PerspectiveCamera(35, window.innerWidth / window.innerHeight, 0.1, 120);
-    camera.position.set(6.8, 5.2, 7.2);
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 140);
+    camera.position.set(9.2, 7.0, 9.8);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -565,67 +331,26 @@
     const controls = new THREE.OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
-    controls.minDistance = 1.4;
-    controls.maxDistance = 14;
+    controls.minDistance = 1.6;
+    controls.maxDistance = 18;
 
-    // ৫ প্রকার আলো সেটআপ (ধাতব চকচকে প্রতিফলন ছাড়া ম্যাট সারফেসে কাজ করবে)
-    // ১. অ্যাম্বিয়েন্ট লাইট (ambientLight)
+    // ৪. লাইটিং সেটআপ (অ্যাম্বিয়েন্ট, ডিরেকশনাল, রিম ও পয়েন্ট লাইট)
     const ambientLight = new THREE.AmbientLight(0xdbeafe, 0.65);
     scene.add(ambientLight);
 
-    // ২. ডিরেকশনাল লাইট (directionalLight) - ওপরের ডান কোণা থেকে
     const directionalLight = new THREE.DirectionalLight(0xffffff, 0.85);
     directionalLight.position.set(5, 9, 6);
     scene.add(directionalLight);
 
-    const dirMarker = new THREE.Mesh(
-      new THREE.SphereGeometry(0.14, 12, 12),
-      new THREE.MeshBasicMaterial({ color: 0xffffff })
-    );
-    dirMarker.position.copy(directionalLight.position);
-    scene.add(dirMarker);
-
-    // ৩. রিম লাইট (rimLight) - পেছনের বাম দিক থেকে (#38bdf8)
     const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.65);
     rimLight.position.set(-6, 4, -5);
     scene.add(rimLight);
 
-    const rimMarker = new THREE.Mesh(
-      new THREE.SphereGeometry(0.14, 12, 12),
-      new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
-    );
-    rimMarker.position.copy(rimLight.position);
-    scene.add(rimMarker);
-
-    // ৪. পয়েন্ট লাইট (pointLight) - SSD-এর ঠিক ওপরে (#00f0ff)
     const pointLight = new THREE.PointLight(0x00f0ff, 0.75, 10);
     pointLight.position.set(0, 1.8, 0.8);
     scene.add(pointLight);
 
-    const pointMarker = new THREE.Mesh(
-      new THREE.SphereGeometry(0.12, 12, 12),
-      new THREE.MeshBasicMaterial({ color: 0x00f0ff })
-    );
-    pointMarker.position.copy(pointLight.position);
-    scene.add(pointMarker);
-
-    // ৪. স্পষ্ট 2/2 স্কেলের ৩ডি গ্রাফ ফ্লোর
-    const floorGroup = new THREE.Group();
-    floorGroup.position.y = -1.15;
-
-    const majorGrid = new THREE.GridHelper(36, 18, 0x00f0ff, 0x38bdf8);
-    majorGrid.material.opacity = 0.24;
-    majorGrid.material.transparent = true;
-    floorGroup.add(majorGrid);
-
-    const minorGrid = new THREE.GridHelper(36, 36, 0x64748b, 0x64748b);
-    minorGrid.material.opacity = 0.14;
-    minorGrid.material.transparent = true;
-    floorGroup.add(minorGrid);
-
-    scene.add(floorGroup);
-
-    // ৫. ৩ডি NVMe SSD মডেল (ধাতব চকচকে প্রতিফলন ছাড়া ম্যাট ফিনিশ + বর্ধিত চলাচলযুক্ত নানো গ্লো)
+    // ৫. ৩ডি NVMe SSD মডেল (ম্যাট ফিনিশ + বর্ধিত চলাচলযুক্ত নানো গ্লো)
     const ssdGroup = new THREE.Group();
     scene.add(ssdGroup);
 
@@ -658,7 +383,7 @@
     pcbMesh.position.y = 0.1;
     pcbGroup.add(pcbMesh);
 
-    // ৫. নানো গ্লো (All Nano Glows - nanoGlowCoreMat ও Halo)
+    // নানো গ্লো মেটেরিয়ালসমূহ
     const nanoGlowGroup = new THREE.Group();
     const nanoGlowCoreMat = new THREE.MeshBasicMaterial({
       color: 0x00f0ff,
@@ -676,14 +401,14 @@
       opacity: 0.62
     });
 
-    // ১) PCB সার্কিট লাইন
+    // PCB সার্কিট লাইন
     for (let i = -0.44; i <= 0.44; i += 0.22) {
       const trace = new THREE.Mesh(new THREE.BoxGeometry(3.55, 0.005, 0.014), nanoTraceMat);
       trace.position.set(0.1, 0.138, i);
       nanoGlowGroup.add(trace);
     }
 
-    // ২) চলমান ডেটা-পালস কণা
+    // চলমান ডেটা-পালস কণা
     const nanoPulses = [];
     [-0.22, 0, 0.22].forEach((zPos, idx) => {
       const pulseWrap = new THREE.Group();
@@ -701,7 +426,7 @@
       });
     });
 
-    // ৩) M.2 গোল্ড কানেক্টর পিন + নানো গ্লো কন্টাক্ট
+    // M.2 গোল্ড কানেক্টর পিন + নানো গ্লো কন্টাক্ট
     const connectorGroup = new THREE.Group();
     const goldMat = makeNonShinyMat(0xd49b27);
     const nanoContacts = [];
@@ -731,7 +456,7 @@
     pcbGroup.add(connAnchor);
     anchorObjects.connector = connAnchor;
 
-    // ৪) প্রাইমারি কন্ট্রোলার চিপ + চিপের নিচের বর্ডার রিং
+    // প্রাইমারি কন্ট্রোলার চিপ + নানো বর্ডার রিং
     const controllerMesh = new THREE.Mesh(
       new THREE.BoxGeometry(0.72, 0.08, 0.72),
       makeNonShinyMat(0x283548)
@@ -753,7 +478,7 @@
     pcbGroup.add(ctrlAnchor);
     anchorObjects.controller = ctrlAnchor;
 
-    // ৫) DRAM ক্যাশ চিপ + নানো বর্ডার রিং
+    // DRAM ক্যাশ চিপ + নানো বর্ডার রিং
     const dramMesh = new THREE.Mesh(
       new THREE.BoxGeometry(0.52, 0.07, 0.42),
       makeNonShinyMat(0x1d283a)
@@ -775,7 +500,7 @@
     pcbGroup.add(dramAnchor);
     anchorObjects.dram = dramAnchor;
 
-    // ৬) ডুয়াল 3D NAND ফ্ল্যাশ চিপ + নানো বর্ডার
+    // ডুয়াল 3D NAND ফ্ল্যাশ চিপ + নানো বর্ডার
     const nandMat = makeNonShinyMat(0x1d283a);
     const nand1 = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.075, 0.98), nandMat);
     nand1.position.set(0.68, 0.17, 0);
@@ -805,7 +530,7 @@
     pcbGroup.add(nanoGlowGroup);
     ssdGroup.add(pcbGroup);
 
-    // (গ) উপরের CNC হিটসিঙ্ক লেয়ার + হিটসিঙ্ক স্ট্রিপ নানো গ্লো
+    // (গ) উপরের CNC হিটসিঙ্ক লেয়ার + নানো গ্লো স্ট্রিপ
     const heatsinkGroup = new THREE.Group();
     const hsBase = new THREE.Mesh(
       new THREE.BoxGeometry(4.1, 0.14, 1.42),
@@ -840,52 +565,7 @@
 
     ssdGroup.add(heatsinkGroup);
 
-    // ৬. ৫টি আলোর নামের ৩ডি লেবেল তৈরি
-    const lightLabelLayer = document.getElementById('light-label-layer');
-    const lightDefs = [
-      {
-        key: 'ambient',
-        label: '১. অ্যাম্বিয়েন্ট লাইট (Ambient)',
-        color: '#dbeafe',
-        obj: null,
-        fixedScreen: { x: 115, y: 155 }
-      },
-      {
-        key: 'directional',
-        label: '২. ডিরেকশনাল লাইট (Directional)',
-        color: '#ffffff',
-        obj: dirMarker
-      },
-      {
-        key: 'rim',
-        label: '৩. রিম লাইট (Rim)',
-        color: '#38bdf8',
-        obj: rimMarker
-      },
-      {
-        key: 'point',
-        label: '৪. পয়েন্ট লাইট (Point)',
-        color: '#00f0ff',
-        obj: pointMarker
-      },
-      {
-        key: 'nano',
-        label: '৫. নানো গ্লো (Nano Glows)',
-        color: '#00f0ff',
-        obj: hsAnchor
-      }
-    ];
-
-    const lightTagElements = {};
-    lightDefs.forEach(ld => {
-      const tag = document.createElement('div');
-      tag.className = 'light-tag';
-      tag.innerHTML = `<span class="dot" style="background:${ld.color}"></span>${ld.label}`;
-      lightLabelLayer.appendChild(tag);
-      lightTagElements[ld.key] = tag;
-    });
-
-    // ৭. মিনিমাল কলআউট DOM তৈরি
+    // ৬. মিনিমাল কলআউট DOM তৈরি
     const calloutLayer = document.getElementById('callout-layer');
     const calloutElements = {};
 
@@ -907,98 +587,26 @@
       calloutElements[sc.partKey] = el;
     });
 
-    // ৮. নিচের সিন বাটন তৈরি
-    const sceneDock = document.getElementById('scene-dock');
-    const sceneButtons = [];
-    SCENES.forEach((sc, idx) => {
-      const btn = document.createElement('button');
-      btn.className = 'scene-btn' + (idx === 0 ? ' active' : '');
-      btn.textContent = sc.label;
-      btn.addEventListener('click', () => goToScene(idx, false));
-      sceneDock.appendChild(btn);
-      sceneButtons.push(btn);
-    });
-
-    // ৯. স্টেট, লাইট টগল ও অ্যানিমেশন কন্ট্রোল
+    // ৭. অটো সিন ও অ্যানিমেশন কন্ট্রোল
     let currentSceneIdx = 0;
-    let isAutoPlay = true;
     let isExploded = false;
-    let isLabelsVisible = true;
     let sceneTimer = 0;
     const SCENE_DURATION = 4.4;
-
-    const lightState = {
-      ambient: true,
-      directional: true,
-      rim: true,
-      point: true,
-      nano: true
-    };
-
-    function applyLightStates() {
-      ambientLight.visible = lightState.ambient;
-      directionalLight.visible = lightState.directional;
-      dirMarker.visible = lightState.directional;
-      rimLight.visible = lightState.rim;
-      rimMarker.visible = lightState.rim;
-      pointLight.visible = lightState.point;
-      pointMarker.visible = lightState.point;
-
-      nanoGlowGroup.visible = lightState.nano;
-      nanoStripCore.visible = lightState.nano;
-      nanoStripHalo.visible = lightState.nano;
-
-      Object.keys(lightTagElements).forEach(k => {
-        lightTagElements[k].classList.toggle('muted', !lightState[k]);
-      });
-    }
-
-    document.querySelectorAll('.btn-light').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const key = btn.dataset.light;
-        lightState[key] = !lightState[key];
-        btn.classList.toggle('active', lightState[key]);
-        btn.classList.toggle('off', !lightState[key]);
-        applyLightStates();
-      });
-    });
-
-    const btnLabels = document.getElementById('btn-labels');
-    btnLabels.addEventListener('click', () => {
-      isLabelsVisible = !isLabelsVisible;
-      btnLabels.textContent = isLabelsVisible ? '🏷️ আলোর নাম: চালু' : '🏷️ আলোর নাম: বন্ধ';
-      btnLabels.classList.toggle('active', isLabelsVisible);
-      lightLabelLayer.style.display = isLabelsVisible ? 'block' : 'none';
-    });
 
     const desiredCamPos = new THREE.Vector3(...SCENES[0].camPos);
     const desiredTarget = new THREE.Vector3(...SCENES[0].target);
     let isTransitioning = true;
 
-    const btnSound = document.getElementById('btn-sound');
-    const btnAuto = document.getElementById('btn-auto');
-    const btnExplode = document.getElementById('btn-explode');
-    const progressEl = document.getElementById('auto-progress');
-
-    btnSound.addEventListener('click', () => {
-      isSoundEnabled = !isSoundEnabled;
-      btnSound.textContent = isSoundEnabled ? '🔊 সাউন্ড: চালু' : '🔇 সাউন্ড: বন্ধ';
-      btnSound.classList.toggle('active', isSoundEnabled);
-      if (isSoundEnabled) playZoomSound('in');
-    });
-
-    btnAuto.addEventListener('click', () => {
-      isAutoPlay = !isAutoPlay;
-      btnAuto.textContent = isAutoPlay ? '▶ অটো সিন: চালু' : '❚❚ অটো সিন: বিরতি';
-      btnAuto.classList.toggle('active', isAutoPlay);
-      if (!isAutoPlay) progressEl.style.width = '0%';
-    });
-
-    btnExplode.addEventListener('click', () => {
-      isExploded = !isExploded;
-      btnExplode.classList.toggle('active', isExploded);
-      playZoomSound(isExploded ? 'in' : 'out');
-    });
+    // স্ক্রিন রেশিও অনুযায়ী রিল (9:16) অটো-ফিট অ্যাডজাস্টমেন্ট
+    function getReelAdjustedCamPos(basePos) {
+      const aspect = window.innerWidth / window.innerHeight;
+      const scaleFactor = aspect < 0.85 ? (0.85 / Math.max(aspect, 0.45)) * 0.82 : 0.92;
+      return new THREE.Vector3(
+        basePos[0] * scaleFactor,
+        basePos[1] * scaleFactor,
+        basePos[2] * scaleFactor
+      );
+    }
 
     function goToScene(index, fromAuto = false) {
       const prevIdx = currentSceneIdx;
@@ -1014,13 +622,9 @@
       }
 
       isExploded = sc.exploded;
-      btnExplode.classList.toggle('active', isExploded);
-
-      desiredCamPos.set(...sc.camPos);
+      desiredCamPos.copy(getReelAdjustedCamPos(sc.camPos));
       desiredTarget.set(...sc.target);
       isTransitioning = true;
-
-      sceneButtons.forEach((b, i) => b.classList.toggle('active', i === index));
 
       Object.keys(calloutElements).forEach(key => {
         calloutElements[key].classList.toggle('visible', key === sc.partKey);
@@ -1067,32 +671,6 @@
     });
 
     const tempVec = new THREE.Vector3();
-
-    function updateLightLabels() {
-      if (!isLabelsVisible) return;
-      lightDefs.forEach(ld => {
-        const tag = lightTagElements[ld.key];
-        if (!tag) return;
-
-        if (ld.fixedScreen) {
-          tag.style.left = `${ld.fixedScreen.x}px`;
-          tag.style.top = `${ld.fixedScreen.y}px`;
-          return;
-        }
-
-        if (ld.obj) {
-          ld.obj.getWorldPosition(tempVec);
-          tempVec.project(camera);
-          const x = (tempVec.x * 0.5 + 0.5) * window.innerWidth;
-          const y = (-(tempVec.y * 0.5) + 0.5) * window.innerHeight;
-          const clampedX = Math.min(Math.max(x, 90), window.innerWidth - 110);
-          const clampedY = Math.min(Math.max(y, 135), window.innerHeight - 80);
-          tag.style.left = `${clampedX}px`;
-          tag.style.top = `${clampedY}px`;
-        }
-      });
-    }
-
     function updateCalloutPositions() {
       Object.keys(anchorObjects).forEach(key => {
         const el = calloutElements[key];
@@ -1104,8 +682,9 @@
         const x = (tempVec.x * 0.5 + 0.5) * window.innerWidth;
         const y = (-(tempVec.y * 0.5) + 0.5) * window.innerHeight;
 
-        const clampedX = Math.min(Math.max(x, 30), window.innerWidth - 310);
-        const clampedY = Math.min(Math.max(y, 120), window.innerHeight - 90);
+        const maxBoxWidth = 265;
+        const clampedX = Math.min(Math.max(x, 24), Math.max(24, window.innerWidth - maxBoxWidth));
+        const clampedY = Math.min(Math.max(y, 110), window.innerHeight - 60);
 
         el.style.left = `${clampedX}px`;
         el.style.top = `${clampedY}px`;
@@ -1137,16 +716,12 @@
       ctrlNanoGlow.scale.set(borderPulse, 1, borderPulse);
       dramNanoGlow.scale.set(borderPulse, 1, borderPulse);
 
-      if (isAutoPlay) {
-        sceneTimer += delta;
-        const pct = Math.min((sceneTimer / SCENE_DURATION) * 100, 100);
-        progressEl.style.width = `${pct}%`;
-
-        if (sceneTimer >= SCENE_DURATION) {
-          sceneTimer = 0;
-          const nextIdx = (currentSceneIdx + 1) % SCENES.length;
-          goToScene(nextIdx, true);
-        }
+      // অটো সিন টাইমার
+      sceneTimer += delta;
+      if (sceneTimer >= SCENE_DURATION) {
+        sceneTimer = 0;
+        const nextIdx = (currentSceneIdx + 1) % SCENES.length;
+        goToScene(nextIdx, true);
       }
 
       const targetHsY = isExploded ? 0.85 : 0.0;
@@ -1174,7 +749,6 @@
       }
 
       controls.update();
-      updateLightLabels();
       updateCalloutPositions();
       renderer.render(scene, camera);
     }
@@ -1183,10 +757,11 @@
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
+      desiredCamPos.copy(getReelAdjustedCamPos(SCENES[currentSceneIdx].camPos));
     });
 
-    applyLightStates();
     goToScene(0, true);
+    camera.position.copy(desiredCamPos);
     animate();
   </script>
 </body>
