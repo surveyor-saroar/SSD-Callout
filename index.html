@@ -1,515 +1,4 @@
-<!DOCTYPE html>
-<html lang="bn">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3D NVMe SSD — Audi ssd ভয়েস ও ২০% অতিরিক্ত সাউন্ড বুস্ট</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@600;700&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg-dark: #060a12;
-      --nano-cyan: #00f0ff;
-      --highlight-yellow: #ffd24c;
-      --highlight-text: #090d16;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      user-select: none;
-    }
-
-    /* ফুল স্ক্রিন ব্যাকগ্রাউন্ড ও সেন্টারিং */
-    html, body {
-      width: 100vw;
-      height: 100vh;
-      background: var(--bg-dark);
-      font-family: 'Hind Siliguri', sans-serif;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    /* 9:16 রিল স্টেজ কন্টেইনার */
-    #reel-stage {
-      position: relative;
-      height: 100vh;
-      max-height: 100vh;
-      max-width: 100vw;
-      aspect-ratio: 9 / 16;
-      background: var(--bg-dark);
-      overflow: hidden;
-    }
-
-    @media (max-aspect-ratio: 9/16) {
-      #reel-stage {
-        width: 100vw;
-        height: auto;
-      }
-    }
-
-    #canvas-container {
-      position: absolute;
-      inset: 0;
-      z-index: 1;
-      cursor: grab;
-    }
-
-    #canvas-container:active {
-      cursor: grabbing;
-    }
-
-    /* উপর থেকে ১ ইঞ্চি (1in) নিচে সেন্টার্ড সিন টাইটেল */
-    #scene-title-wrap {
-      position: absolute;
-      top: 1in;
-      left: 0;
-      right: 0;
-      z-index: 8;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 0 18px;
-      pointer-events: none;
-      text-align: center;
-    }
-
-    .scene-headline {
-      font-size: 26px;
-      font-weight: 700;
-      line-height: 1.35;
-      color: #f8fafc;
-      letter-spacing: 0.2px;
-      opacity: 0;
-      transform: translateY(8px);
-    }
-
-    .scene-headline.animate-in {
-      animation: headlineEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    @keyframes headlineEnter {
-      from {
-        opacity: 0;
-        transform: translateY(8px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    /* হলুদ মার্কের বাম পাশের সাধারণ লেখা হলুদ লেখার চেয়ে ২০% ছোট (0.8em) */
-    .title-prefix {
-      font-size: 0.8em;
-      font-weight: 600;
-      color: #e2e8f0;
-      vertical-align: middle;
-    }
-
-    /* শেষ দুটি শব্দের পেছনে হলুদ হাইলাইট বার */
-    .hl-words {
-      position: relative;
-      display: inline-block;
-      font-size: 1em;
-      font-weight: 700;
-      padding: 1px 10px 2px;
-      margin-left: 4px;
-      z-index: 1;
-      color: #f8fafc;
-      vertical-align: middle;
-    }
-
-    .hl-words::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: var(--highlight-yellow);
-      border-radius: 4px;
-      z-index: -1;
-      transform: scaleX(0);
-      transform-origin: left center;
-    }
-
-    /* স্ক্রিনে আসার 0.32s পর থেকে 0.6s সময় জুড়ে scaleX(0) -> scaleX(1) এবং লেখার রঙ #090d16 */
-    .scene-headline.animate-in .hl-words {
-      animation: hlTextColor 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.32s forwards;
-    }
-
-    .scene-headline.animate-in .hl-words::before {
-      animation: hlBarSweep 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.32s forwards;
-    }
-
-    @keyframes hlBarSweep {
-      0% {
-        transform: scaleX(0);
-      }
-      100% {
-        transform: scaleX(1);
-      }
-    }
-
-    @keyframes hlTextColor {
-      0%, 25% {
-        color: #f8fafc;
-      }
-      100% {
-        color: var(--highlight-text);
-      }
-    }
-
-    /* নিচে ২-শব্দের ভয়েসওভার: বামের শব্দটি খালি ও অ্যানিমেটেড, পেছনের (ডানের) শব্দটি হলুদ হাইলাইট */
-    #voiceover-caption-wrap {
-      position: absolute;
-      bottom: 54px;
-      left: 16px;
-      right: 16px;
-      z-index: 9;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      pointer-events: none;
-    }
-
-    .vo-two-word-row {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 20px;
-      font-weight: 700;
-      border: none;
-      background: transparent;
-    }
-
-    /* বামের শব্দ: কোনো ব্যাকগ্রাউন্ড/বর্ডার ছাড়া খালি, স্মুথ স্লাইড-ইন অ্যানিমেশনসহ */
-    .vo-word-left {
-      display: inline-block;
-      color: #f8fafc;
-      background: transparent;
-      border: none;
-      padding: 3px 2px;
-      opacity: 0;
-      transform: translateY(7px);
-      animation: voLeftEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    @keyframes voLeftEnter {
-      from {
-        opacity: 0;
-        transform: translateY(7px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    /* পেছনের (ডানের) শব্দ: হলুদ হাইলাইট বার সুইপ ও গাঢ় ডার্ক লেখা */
-    .vo-word-right {
-      position: relative;
-      display: inline-block;
-      color: #f8fafc;
-      padding: 3px 11px;
-      border-radius: 5px;
-      z-index: 1;
-      opacity: 0;
-      transform: translateY(7px);
-      animation:
-        voLeftEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) 0.08s forwards,
-        voRightText 0.36s cubic-bezier(0.22, 1, 0.36, 1) 0.16s forwards;
-    }
-
-    .vo-word-right::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: var(--highlight-yellow);
-      border-radius: 5px;
-      z-index: -1;
-      transform: scaleX(0);
-      transform-origin: left center;
-      animation: hlBarSweep 0.36s cubic-bezier(0.22, 1, 0.36, 1) 0.16s forwards;
-    }
-
-    @keyframes voRightText {
-      0%, 25% {
-        color: #f8fafc;
-      }
-      100% {
-        color: var(--highlight-text);
-      }
-    }
-
-    /* HUD কলআউট ওভারলে লেয়ার */
-    #callout-layer {
-      position: absolute;
-      inset: 0;
-      z-index: 6;
-      pointer-events: none;
-    }
-
-    .callout-item {
-      position: absolute;
-      opacity: 0;
-      transition: opacity 0.4s ease;
-      pointer-events: auto;
-      cursor: pointer;
-    }
-
-    .callout-item.visible {
-      opacity: 1;
-    }
-
-    /* নানো গ্লো যুক্ত বর্গাকার অ্যাঙ্কর পয়েন্ট */
-    .anchor-square {
-      position: absolute;
-      left: -6px;
-      top: -6px;
-      width: 12px;
-      height: 12px;
-      border: 2px solid var(--nano-cyan);
-      background: rgba(0, 240, 255, 0.35);
-      box-shadow: 0 0 12px var(--nano-cyan), 0 0 22px rgba(0, 240, 255, 0.6);
-    }
-
-    .anchor-square::after {
-      content: '';
-      position: absolute;
-      inset: 2px;
-      background: #ffffff;
-      animation: pulseDot 0.85s infinite ease-in-out;
-    }
-
-    @keyframes pulseDot {
-      0%, 100% { transform: scale(0.7); opacity: 0.75; }
-      50% { transform: scale(1.25); opacity: 1; }
-    }
-
-    /* ৪৫° ডায়াগোনাল লিডার লাইন */
-    .leader-svg {
-      position: absolute;
-      left: 0;
-      top: -56px;
-      width: 72px;
-      height: 56px;
-      overflow: visible;
-      pointer-events: none;
-    }
-
-    .leader-line {
-      fill: none;
-      stroke: #e2e8f0;
-      stroke-width: 1.7;
-      stroke-dasharray: 140;
-      stroke-dashoffset: 140;
-      transition: stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .callout-item.visible .leader-line {
-      stroke-dashoffset: 0;
-    }
-
-    /* মিনিমাল পরিচ্ছন্ন কলআউট বক্স */
-    .callout-box {
-      position: relative;
-      margin-left: 60px;
-      margin-top: -76px;
-      background: rgba(9, 14, 23, 0.92);
-      border: 1px solid rgba(226, 232, 240, 0.45);
-      padding: 8px 14px;
-      backdrop-filter: blur(8px);
-      white-space: nowrap;
-      transition: border-color 0.2s, transform 0.2s;
-    }
-
-    .callout-item:hover .callout-box {
-      border-color: var(--nano-cyan);
-      transform: scale(1.03);
-    }
-
-    .callout-box::before,
-    .callout-box::after {
-      content: '';
-      position: absolute;
-      width: 9px;
-      height: 9px;
-      border-color: var(--nano-cyan);
-      border-style: solid;
-      box-shadow: 0 0 8px rgba(0, 240, 255, 0.5);
-    }
-
-    .callout-box::before {
-      top: -4px;
-      right: -4px;
-      border-width: 2px 2px 0 0;
-    }
-
-    .callout-box::after {
-      bottom: -4px;
-      left: -4px;
-      border-width: 0 0 2px 2px;
-    }
-
-    .callout-title {
-      font-size: 15px;
-      font-weight: 700;
-      color: #f8fafc;
-      letter-spacing: 0.3px;
-    }
-  </style>
-</head>
-<body>
-  <!-- আপলোডকৃত Audi ssd.aac ভয়েসওভার অডিও এলিমেন্ট -->
-  <audio id="voiceover-audio" src="Audi ssd.aac" preload="auto"></audio>
-
-  <div id="reel-stage">
-    <!-- উপর থেকে 1in নিচে সিন অনুযায়ী সেন্টার্ড টাইটেল -->
-    <div id="scene-title-wrap"></div>
-    <div id="canvas-container"></div>
-    <div id="callout-layer"></div>
-    <!-- নিচে ২-শব্দের সিকোয়েন্সিয়াল ভয়েসওভার (বামেরটি খালি, পেছনেরটি হাইলাইট) -->
-    <div id="voiceover-caption-wrap"></div>
-  </div>
-
-  <!-- Three.js ও OrbitControls CDN -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-
-  <script>
-    // ১. Web Audio API ভয়েসওভার ও সাউন্ড সিন্থেসাইজার (আগের চেয়ে আরও ২০% সাউন্ড বাড়ানো হয়েছে)
-    let audioCtx = null;
-    let voSourceNode = null;
-    let voGainNode = null;
-    const EXTRA_BOOST = 1.2 * 1.2; // আগের ১.২x এর সাথে আরও ২০% (১.৪৪x) বৃদ্ধি
-    const voAudioEl = document.getElementById('voiceover-audio');
-    voAudioEl.volume = 1.0;
-
-    function ensureAudio() {
-      if (!audioCtx) {
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        audioCtx = new AudioContext();
-      }
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
-      if (!voSourceNode && voAudioEl) {
-        try {
-          voSourceNode = audioCtx.createMediaElementSource(voAudioEl);
-          voGainNode = audioCtx.createGain();
-          voGainNode.gain.value = EXTRA_BOOST;
-          voSourceNode.connect(voGainNode);
-          voGainNode.connect(audioCtx.destination);
-        } catch (err) {}
-      }
-      if (voGainNode) {
-        voGainNode.gain.value = EXTRA_BOOST;
-      }
-    }
-
-    function startVoiceoverAudio(fromStart = false) {
-      if (!voAudioEl) return;
-      ensureAudio();
-      if (fromStart) {
-        voAudioEl.currentTime = 0;
-      }
-      const playPromise = voAudioEl.play();
-      if (playPromise && typeof playPromise.catch === 'function') {
-        playPromise.catch(() => {});
-      }
-    }
-
-    function playZoomSound(type = 'in') {
-      try {
-        ensureAudio();
-        const now = audioCtx.currentTime;
-
-        const osc1 = audioCtx.createOscillator();
-        const osc2 = audioCtx.createOscillator();
-        const filter = audioCtx.createBiquadFilter();
-        const gain = audioCtx.createGain();
-
-        filter.type = 'bandpass';
-        filter.Q.value = 2.4;
-
-        if (type === 'in') {
-          osc1.type = 'sawtooth';
-          osc2.type = 'sine';
-          osc1.frequency.setValueAtTime(110, now);
-          osc1.frequency.exponentialRampToValueAtTime(520, now + 0.55);
-
-          osc2.frequency.setValueAtTime(220, now);
-          osc2.frequency.exponentialRampToValueAtTime(880, now + 0.55);
-
-          filter.frequency.setValueAtTime(280, now);
-          filter.frequency.exponentialRampToValueAtTime(2200, now + 0.55);
-        } else {
-          osc1.type = 'triangle';
-          osc2.type = 'sine';
-          osc1.frequency.setValueAtTime(560, now);
-          osc1.frequency.exponentialRampToValueAtTime(95, now + 0.65);
-
-          osc2.frequency.setValueAtTime(840, now);
-          osc2.frequency.exponentialRampToValueAtTime(140, now + 0.65);
-
-          filter.frequency.setValueAtTime(2000, now);
-          filter.frequency.exponentialRampToValueAtTime(240, now + 0.65);
-        }
-
-        const mainPeakGain = Math.min(0.32 * EXTRA_BOOST, 0.98);
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(mainPeakGain, now + 0.12);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + (type === 'in' ? 0.62 : 0.72));
-
-        osc1.connect(filter);
-        osc2.connect(filter);
-        filter.connect(gain);
-        gain.connect(audioCtx.destination);
-
-        osc1.start(now);
-        osc2.start(now);
-        osc1.stop(now + 0.75);
-        osc2.stop(now + 0.75);
-
-        if (type === 'in') {
-          const pingOsc = audioCtx.createOscillator();
-          const pingGain = audioCtx.createGain();
-          pingOsc.type = 'sine';
-          pingOsc.frequency.setValueAtTime(1180, now + 0.35);
-          pingOsc.frequency.exponentialRampToValueAtTime(1560, now + 0.52);
-
-          const pingPeakGain = Math.min(0.16 * EXTRA_BOOST, 0.98);
-          pingGain.gain.setValueAtTime(0.001, now + 0.35);
-          pingGain.gain.linearRampToValueAtTime(pingPeakGain, now + 0.38);
-          pingGain.gain.exponentialRampToValueAtTime(0.001, now + 0.56);
-
-          pingOsc.connect(pingGain);
-          pingGain.connect(audioCtx.destination);
-          pingOsc.start(now + 0.35);
-          pingOsc.stop(now + 0.58);
-        }
-      } catch (e) {}
-    }
-
-    window.addEventListener('pointerdown', () => {
-      startVoiceoverAudio(false);
-    }, { once: true });
-
-    // ২. সিন কনফিগারেশন (Audi ssd.aac ভয়েস রেকর্ডিং অনুযায়ী)
-    const SCENES = [
-      {
-        id: 'overview',
-        partKey: null,
-        exploded: false,
-        zoomType: 'out',
-        camPos: [9.8, 7.4, 10.4],
-        target: [0, 0, 0],
-        headline: 'সুপারফাস্ট স্টোরেজ প্রযুক্তি NVMe SSD',
-        voiceover: 'সাধারণ হার্ডড্রাইভের চেয়ে কয়েকগুণ দ্রুতগতির স্টোরেজ SSD'[cite: 1]
-      },
+},
       {
         id: 'connector',
         partKey: 'connector',
@@ -608,21 +97,17 @@
     // নিচের ২-শব্দ সিকোয়েন্সিয়াল ভয়েসওভার কন্ট্রোলার (বামেরটি খালি, পেছনেরটি হাইলাইট)
     const voCaptionWrap = document.getElementById('voiceover-caption-wrap');
     let voChunks = [];
-    let currentChunkIdx = -1;
+    let currentChunkIdx = 0;
     let chunkTimer = 0;
     const CHUNK_DURATION = 1.05;
 
-    function setVoiceoverChunks(sentence) {
+    function buildChunks(sentence) {
       const words = (sentence || '').trim().split(/\s+/).filter(Boolean);
-      voChunks = [];
+      const list = [];
       for (let i = 0; i < words.length; i += 2) {
-        voChunks.push(words.slice(i, i + 2));
+        list.push(words.slice(i, i + 2));
       }
-      if (!voChunks.length) {
-        voChunks = [[]];
-      }
-      currentChunkIdx = -1;
-      chunkTimer = CHUNK_DURATION;
+      return list.length ? list : [[]];
     }
 
     function showVoiceoverChunk(pairWords) {
@@ -660,7 +145,7 @@
 
     function getStageSize() {
       return {
-        width: stage.clientWidth || window.innerHeight * (9 / 16),
+        width: stage.clientWidth || Math.round(window.innerHeight * (9 / 16)),
         height: stage.clientHeight || window.innerHeight
       };
     }
@@ -671,7 +156,7 @@
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setSize(initSize.width, initSize.height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     container.appendChild(renderer.domElement);
 
     const controls = new THREE.OrbitControls(camera, renderer.domElement);
@@ -939,11 +424,7 @@
         </div>
       `;
       el.addEventListener('click', () => {
-        goToScene(index);
-        currentChunkIdx = 0;
-        showVoiceoverChunk(voChunks[0]);
-        chunkTimer = 0;
-        startVoiceoverAudio(false);
+        activateScene(index, true);
       });
       calloutLayer.appendChild(el);
       calloutElements[sc.partKey] = el;
@@ -957,12 +438,12 @@
     const desiredTarget = new THREE.Vector3(...SCENES[0].target);
     let isTransitioning = true;
 
-    function goToScene(index) {
+    function activateScene(index, shouldPlaySound = true) {
       const prevIdx = currentSceneIdx;
       currentSceneIdx = index;
       const sc = SCENES[index];
 
-      if (prevIdx !== index) {
+      if (shouldPlaySound && prevIdx !== index) {
         playZoomSound(sc.zoomType);
       }
 
@@ -972,7 +453,11 @@
       isTransitioning = true;
 
       renderSceneHeadline(sc.headline);
-      setVoiceoverChunks(sc.voiceover);
+
+      voChunks = buildChunks(sc.voiceover);
+      currentChunkIdx = 0;
+      chunkTimer = 0;
+      showVoiceoverChunk(voChunks[0]);
 
       Object.keys(calloutElements).forEach(key => {
         calloutElements[key].classList.toggle('visible', key === sc.partKey);
@@ -1009,11 +494,7 @@
         const clickedKey = hits[0].object.userData.partKey;
         const foundIdx = SCENES.findIndex(s => s.partKey === clickedKey);
         if (foundIdx !== -1) {
-          goToScene(foundIdx);
-          currentChunkIdx = 0;
-          showVoiceoverChunk(voChunks[0]);
-          chunkTimer = 0;
-          startVoiceoverAudio(false);
+          activateScene(foundIdx, true);
         }
       }
     });
@@ -1051,7 +532,7 @@
 
     function animate() {
       requestAnimationFrame(animate);
-      const delta = clock.getDelta();
+      const delta = Math.min(clock.getDelta(), 0.1);
       const elapsed = clock.getElapsedTime();
 
       // নানো গ্লো চলাচল ও পালসেশন
@@ -1081,10 +562,8 @@
           showVoiceoverChunk(voChunks[currentChunkIdx]);
         } else {
           const nextIdx = (currentSceneIdx + 1) % SCENES.length;
-          goToScene(nextIdx);
-          currentChunkIdx = 0;
-          showVoiceoverChunk(voChunks[0]);
-          if (nextIdx === 0 && voAudioEl) {
+          activateScene(nextIdx, true);
+          if (nextIdx === 0) {
             startVoiceoverAudio(true);
           }
         }
@@ -1126,10 +605,7 @@
       renderer.setSize(width, height);
     });
 
-    goToScene(0);
-    currentChunkIdx = 0;
-    showVoiceoverChunk(voChunks[0]);
-    chunkTimer = 0;
+    activateScene(0, false);
     camera.position.copy(desiredCamPos);
     startVoiceoverAudio(true);
     animate();
