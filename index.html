@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3D NVMe SSD — 9:16 রিল ফ্রেম</title>
+  <title>3D NVMe SSD — 9:16 রিল ফ্রেম ও হাইলাইট টাইটেল</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@600;700&display=swap" rel="stylesheet">
@@ -11,6 +11,8 @@
     :root {
       --bg-dark: #060a12;
       --nano-cyan: #00f0ff;
+      --highlight-yellow: #ffd24c;
+      --highlight-text: #090d16;
     }
 
     * {
@@ -59,6 +61,93 @@
 
     #canvas-container:active {
       cursor: grabbing;
+    }
+
+    /* উপর থেকে ১ ইঞ্চি (1in) নিচে সেন্টার্ড সিন টাইটেল ও শেষ দুই শব্দের হলুদ হাইলাইট */
+    #scene-title-wrap {
+      position: absolute;
+      top: 1in;
+      left: 0;
+      right: 0;
+      z-index: 8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 0 18px;
+      pointer-events: none;
+      text-align: center;
+    }
+
+    .scene-headline {
+      font-size: 25px;
+      font-weight: 700;
+      line-height: 1.32;
+      color: #f8fafc;
+      letter-spacing: 0.2px;
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    .scene-headline.animate-in {
+      animation: headlineEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes headlineEnter {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .hl-words {
+      position: relative;
+      display: inline-block;
+      padding: 1px 10px 2px;
+      margin-left: 3px;
+      z-index: 1;
+      color: #f8fafc;
+    }
+
+    .hl-words::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--highlight-yellow);
+      border-radius: 4px;
+      z-index: -1;
+      transform: scaleX(0);
+      transform-origin: left center;
+    }
+
+    /* স্ক্রিনে আসার 0.32s পর থেকে 0.6s সময় জুড়ে scaleX(0) -> scaleX(1) এবং লেখার রঙ #090d16 */
+    .scene-headline.animate-in .hl-words {
+      animation: hlTextColor 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.32s forwards;
+    }
+
+    .scene-headline.animate-in .hl-words::before {
+      animation: hlBarSweep 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.32s forwards;
+    }
+
+    @keyframes hlBarSweep {
+      0% {
+        transform: scaleX(0);
+      }
+      100% {
+        transform: scaleX(1);
+      }
+    }
+
+    @keyframes hlTextColor {
+      0%, 25% {
+        color: #f8fafc;
+      }
+      100% {
+        color: var(--highlight-text);
+      }
     }
 
     /* HUD কলআউট ওভারলে লেয়ার */
@@ -181,6 +270,8 @@
 </head>
 <body>
   <div id="reel-stage">
+    <!-- উপর থেকে 1in নিচে সিন অনুযায়ী সেন্টার্ড টাইটেল -->
+    <div id="scene-title-wrap"></div>
     <div id="canvas-container"></div>
     <div id="callout-layer"></div>
   </div>
@@ -275,7 +366,7 @@
 
     window.addEventListener('pointerdown', () => ensureAudio(), { once: true });
 
-    // ২. সিন কনফিগারেশন (9:16 রিল ফ্রেমে নিখুঁত ক্যামেরা জুম-ইন ও জুম-আউট)
+    // ২. সিন কনফিগারেশন (প্রতিটি সিনের টপ টাইটেল ও শেষ দুই শব্দের হাইলাইটসহ)
     const SCENES = [
       {
         id: 'overview',
@@ -283,7 +374,8 @@
         exploded: false,
         zoomType: 'out',
         camPos: [9.8, 7.4, 10.4],
-        target: [0, 0, 0]
+        target: [0, 0, 0],
+        headline: 'সুপারফাস্ট স্টোরেজ প্রযুক্তি NVMe SSD'
       },
       {
         id: 'connector',
@@ -292,7 +384,8 @@
         zoomType: 'in',
         camPos: [-3.5, 1.9, 2.7],
         target: [-2.22, 0.08, 0.05],
-        title: 'M.2 গোল্ড কানেক্টর পিন'
+        title: 'M.2 গোল্ড কানেক্টর পিন',
+        headline: 'হাই-স্পিড ডেটা ট্রান্সফার গোল্ড কানেক্টর'
       },
       {
         id: 'heatsink',
@@ -301,7 +394,8 @@
         zoomType: 'in',
         camPos: [2.4, 3.0, 3.5],
         target: [0.15, 0.36, 0.1],
-        title: 'CNC অ্যালুমিনিয়াম হিটসিঙ্ক'
+        title: 'CNC অ্যালুমিনিয়াম হিটসিঙ্ক',
+        headline: 'উন্নত তাপ নিয়ন্ত্রণ অ্যালুমিনিয়াম হিটসিঙ্ক'
       },
       {
         id: 'controller',
@@ -310,7 +404,8 @@
         zoomType: 'in',
         camPos: [-1.95, 2.35, 2.65],
         target: [-1.12, 0.22, -0.02],
-        title: 'প্রাইমারি কন্ট্রোলার চিপ'
+        title: 'প্রাইমারি কন্ট্রোলার চিপ',
+        headline: 'স্মার্ট ডেটা প্রসেসিং কন্ট্রোলার চিপ'
       },
       {
         id: 'dram',
@@ -319,7 +414,8 @@
         zoomType: 'in',
         camPos: [0.45, 2.2, 2.5],
         target: [-0.22, 0.22, 0.22],
-        title: 'DRAM ক্যাশ মেমোরি'
+        title: 'DRAM ক্যাশ মেমোরি',
+        headline: 'তাৎক্ষণিক ফাইল অ্যাক্সেস ক্যাশ মেমোরি'
       },
       {
         id: 'nand',
@@ -328,7 +424,8 @@
         zoomType: 'in',
         camPos: [3.05, 2.45, 2.85],
         target: [1.22, 0.22, 0],
-        title: '3D NAND ফ্ল্যাশ স্টোরেজ'
+        title: '3D NAND ফ্ল্যাশ স্টোরেজ',
+        headline: 'বৃহৎ ও নিরাপদ ফ্ল্যাশ স্টোরেজ'
       },
       {
         id: 'exploded_all',
@@ -336,9 +433,39 @@
         exploded: true,
         zoomType: 'out',
         camPos: [9.6, 7.6, 10.1],
-        target: [0, 0.22, 0]
+        target: [0, 0.22, 0],
+        headline: 'সম্পূর্ণ হার্ডওয়্যার আর্কিটেকচার এক্সপ্লোডেড ভিউ'
       }
     ];
+
+    // সিন অনুযায়ী টাইটেলের শেষ দুটি শব্দের পেছনে হলুদ হাইলাইট বার বসানোর ফাংশন
+    const sceneTitleWrap = document.getElementById('scene-title-wrap');
+
+    function renderSceneHeadline(text) {
+      if (!text) {
+        sceneTitleWrap.innerHTML = '';
+        return;
+      }
+      const words = text.trim().split(/\s+/);
+      let htmlContent = '';
+      if (words.length > 2) {
+        const prefix = words.slice(0, -2).join(' ');
+        const lastTwo = words.slice(-2).join(' ');
+        htmlContent = `${prefix} <span class="hl-words">${lastTwo}</span>`;
+      } else {
+        htmlContent = `<span class="hl-words">${text}</span>`;
+      }
+
+      sceneTitleWrap.innerHTML = '';
+      const h1 = document.createElement('h1');
+      h1.className = 'scene-headline';
+      h1.innerHTML = htmlContent;
+      sceneTitleWrap.appendChild(h1);
+
+      // রিফ্লো নিশ্চিত করে স্মুথ অ্যানিমেশন ট্রিগার
+      void h1.offsetWidth;
+      h1.classList.add('animate-in');
+    }
 
     // ৩. Three.js সিন, ক্যামেরা ও রেন্ডারার সেটআপ (9:16 রিল স্টেজ অনুযায়ী)
     const stage = document.getElementById('reel-stage');
@@ -658,6 +785,8 @@
       desiredTarget.set(...sc.target);
       isTransitioning = true;
 
+      renderSceneHeadline(sc.headline);
+
       Object.keys(calloutElements).forEach(key => {
         calloutElements[key].classList.toggle('visible', key === sc.partKey);
       });
@@ -720,7 +849,7 @@
 
         const maxBoxWidth = 245;
         const clampedX = Math.min(Math.max(x, 18), Math.max(18, width - maxBoxWidth));
-        const clampedY = Math.min(Math.max(y, 100), height - 55);
+        const clampedY = Math.min(Math.max(y, 180), height - 55);
 
         el.style.left = `${clampedX}px`;
         el.style.top = `${clampedY}px`;
