@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3D NVMe SSD — সিন টাইমকোড ও মাউস ক্লিক ON/OFF</title>
+  <title>3D NVMe SSD — ভয়েস টাইমিং সিঙ্ক ও মাউস ক্লিক ON/OFF</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@600;700&display=swap" rel="stylesheet">
@@ -390,7 +390,7 @@
 
   <div id="reel-stage">
     <div id="top-hud-bar">
-      <div id="scene-timecode-display" class="hud-pill">সিন ১/৭ • 00:00.0 - 00:03.4</div>
+      <div id="scene-timecode-display" class="hud-pill">সিন ১/৭ • 00:00.0 [00:00.0 - 00:02.5]</div>
       <div id="mouse-click-status" class="hud-pill click-on">মাউস ক্লিক: ON</div>
     </div>
     <div id="scene-title-wrap"></div>
@@ -527,6 +527,7 @@
       playVoiceFile(false);
     }, { once: true });
 
+    // ভয়েস ২.৫ সেকেন্ড পরে শুরু হয় ধরে প্রতিটি সিনের টাইমিং ও ভয়েসওভার
     const SCENES = [
       {
         id: 'overview',
@@ -535,8 +536,9 @@
         zoomType: 'out',
         camPos: [9.8, 7.4, 10.4],
         target: [0, 0, 0],
+        duration: 2.5,
         headline: 'সুপারফাস্ট স্টোরেজ প্রযুক্তি NVMe SSD',
-        voiceover: 'সাধারণ হার্ডড্রাইভের চেয়ে কয়েকগুণ দ্রুতগতির স্টোরেজ SSD'
+        voiceover: ''
       },
       {
         id: 'connector',
@@ -545,9 +547,10 @@
         zoomType: 'in',
         camPos: [-3.5, 1.9, 2.7],
         target: [-2.22, 0.08, 0.05],
+        duration: 4.6,
         title: 'M.2 গোল্ড কানেক্টর পিন',
         headline: 'হাই-স্পিড ডেটা ট্রান্সফার গোল্ড কানেক্টর',
-        voiceover: 'গোল্ড কানেক্টর পিন মাদারবোর্ডে যুক্ত হয়ে দ্রুত ডেটা পাঠায়'
+        voiceover: 'সাধারণ হার্ডড্রাইভের চেয়ে কয়েকগুণ দ্রুতগতির স্টোরেজ SSD'
       },
       {
         id: 'heatsink',
@@ -556,9 +559,10 @@
         zoomType: 'in',
         camPos: [2.4, 3.0, 3.5],
         target: [0.15, 0.36, 0.1],
+        duration: 4.6,
         title: 'CNC অ্যালুমিনিয়াম হিটসিঙ্ক',
         headline: 'উন্নত তাপ নিয়ন্ত্রণ অ্যালুমিনিয়াম হিটসিঙ্ক',
-        voiceover: 'অ্যালুমিনিয়াম হিটসিঙ্ক অতিরিক্ত তাপ কমিয়ে গতি স্থির রাখে'
+        voiceover: 'গোল্ড কানেক্টর পিন মাদারবোর্ডে যুক্ত হয়ে দ্রুত ডেটা পাঠায়'
       },
       {
         id: 'controller',
@@ -567,9 +571,10 @@
         zoomType: 'in',
         camPos: [-1.95, 2.35, 2.65],
         target: [-1.12, 0.22, -0.02],
+        duration: 4.6,
         title: 'প্রাইমারি কন্ট্রোলার চিপ',
         headline: 'স্মার্ট ডেটা প্রসেসিং কন্ট্রোলার চিপ',
-        voiceover: 'কন্ট্রোলার চিপ সব ফাইল রিড রাইট নিয়ন্ত্রণ করে'
+        voiceover: 'অ্যালুমিনিয়াম হিটসিঙ্ক অতিরিক্ত তাপ কমিয়ে গতি স্থির রাখে'
       },
       {
         id: 'dram',
@@ -578,9 +583,10 @@
         zoomType: 'in',
         camPos: [0.45, 2.2, 2.5],
         target: [-0.22, 0.22, 0.22],
+        duration: 4.6,
         title: 'DRAM ক্যাশ মেমোরি',
         headline: 'তাৎক্ষণিক ফাইল অ্যাক্সেস ক্যাশ মেমোরি',
-        voiceover: 'এবং DRAM ক্যাশ দ্রুত ফাইল খুঁজে গতি বাড়ায়'
+        voiceover: 'কন্ট্রোলার চিপ সব ফাইল রিড রাইট নিয়ন্ত্রণ করে'
       },
       {
         id: 'nand',
@@ -589,9 +595,10 @@
         zoomType: 'in',
         camPos: [3.05, 2.45, 2.85],
         target: [1.22, 0.22, 0],
+        duration: 4.6,
         title: '3D NAND ফ্ল্যাশ স্টোরেজ',
         headline: 'বৃহৎ ও নিরাপদ ফ্ল্যাশ স্টোরেজ',
-        voiceover: '3D NAND চিপে সব ফাইল নিরাপদে জমা থাকে'
+        voiceover: 'এবং DRAM ক্যাশ দ্রুত ফাইল খুঁজে গতি বাড়ায়'
       },
       {
         id: 'exploded_all',
@@ -600,8 +607,9 @@
         zoomType: 'out',
         camPos: [9.6, 7.6, 10.1],
         target: [0, 0.22, 0],
+        duration: 4.5,
         headline: 'সম্পূর্ণ হার্ডওয়্যার আর্কিটেকচার এক্সপ্লোডেড ভিউ',
-        voiceover: 'সব চিপ মিলে সম্পূর্ণ SSD তৈরি হয়'
+        voiceover: '3D NAND চিপে সব ফাইল নিরাপদে জমা থাকে এবং সব চিপ মিলে সম্পূর্ণ SSD তৈরি হয়'
       }
     ];
 
@@ -636,15 +644,13 @@
     let voChunks = [];
     let currentChunkIdx = -1;
     let chunkTimer = 0;
-    const CHUNK_DURATION = 1.15;
+    let currentChunkDuration = 1.15;
 
     const sceneTimeRanges = [];
     (() => {
       let cursor = 0;
       SCENES.forEach(sc => {
-        const wCount = (sc.voiceover || '').trim().split(/\s+/).filter(Boolean).length;
-        const steps = Math.max(1, Math.ceil(wCount / 2));
-        const dur = steps * CHUNK_DURATION;
+        const dur = sc.duration || 4.5;
         sceneTimeRanges.push({ start: cursor, end: cursor + dur, duration: dur });
         cursor += dur;
       });
@@ -652,12 +658,12 @@
 
     function updateTopTimecode(sceneIdx, elapsedInScene) {
       if (!timecodeDisplayEl) return;
-      const range = sceneTimeRanges[sceneIdx] || { start: 0, end: 0 };
+      const range = sceneTimeRanges[sceneIdx] || { start: 0, end: 0, duration: 1 };
       const nowSec = range.start + Math.min(elapsedInScene, range.duration || 0);
       timecodeDisplayEl.textContent = `সিন ${sceneIdx + 1}/${SCENES.length} • ${formatTimecode(nowSec)} [${formatTimecode(range.start)} - ${formatTimecode(range.end)}]`;
     }
 
-    function setVoiceoverChunks(sentence) {
+    function setVoiceoverChunks(sentence, sceneDur) {
       const words = (sentence || '').trim().split(/\s+/).filter(Boolean);
       voChunks = [];
       for (let i = 0; i < words.length; i += 2) {
@@ -666,8 +672,9 @@
       if (!voChunks.length) {
         voChunks = [[]];
       }
+      currentChunkDuration = sceneDur / voChunks.length;
       currentChunkIdx = -1;
-      chunkTimer = CHUNK_DURATION;
+      chunkTimer = currentChunkDuration;
     }
 
     function showVoiceoverChunk(pairWords) {
@@ -1005,7 +1012,7 @@
       isTransitioning = true;
 
       renderSceneHeadline(sc.headline);
-      setVoiceoverChunks(sc.voiceover);
+      setVoiceoverChunks(sc.voiceover, sc.duration || 4.5);
       updateTopTimecode(currentSceneIdx, 0);
 
       Object.keys(calloutElements).forEach(key => {
@@ -1115,7 +1122,7 @@
       updateTopTimecode(currentSceneIdx, sceneElapsed);
 
       chunkTimer += delta;
-      if (chunkTimer >= CHUNK_DURATION) {
+      if (chunkTimer >= currentChunkDuration) {
         chunkTimer = 0;
         currentChunkIdx += 1;
         if (currentChunkIdx < voChunks.length) {
