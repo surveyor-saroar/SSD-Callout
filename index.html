@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3D NVMe SSD — ২-শব্দ ভয়েসওভার হাইলাইট ও ৯:১৬ রিল</title>
+  <title>3D NVMe SSD — ভয়েস সিঙ্ক ও ২০% সাউন্ড বুস্ট</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@600;700&display=swap" rel="stylesheet">
@@ -377,8 +377,9 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 
   <script>
-    // ১. Web Audio API সাউন্ড সিন্থেসাইজার (জুম-ইন ও জুম-আউট সাউন্ড)
+    // ১. Web Audio API সাউন্ড সিন্থেসাইজার (সাউন্ড ২০% ইনক্রিজ করা হয়েছে)
     let audioCtx = null;
+    const SOUND_BOOST = 1.2;
 
     function ensureAudio() {
       if (!audioCtx) {
@@ -427,8 +428,9 @@
           filter.frequency.exponentialRampToValueAtTime(240, now + 0.65);
         }
 
+        const mainPeakGain = Math.min(0.32 * SOUND_BOOST, 0.95);
         gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.32, now + 0.12);
+        gain.gain.linearRampToValueAtTime(mainPeakGain, now + 0.12);
         gain.gain.exponentialRampToValueAtTime(0.001, now + (type === 'in' ? 0.62 : 0.72));
 
         osc1.connect(filter);
@@ -448,8 +450,9 @@
           pingOsc.frequency.setValueAtTime(1180, now + 0.35);
           pingOsc.frequency.exponentialRampToValueAtTime(1560, now + 0.52);
 
+          const pingPeakGain = Math.min(0.16 * SOUND_BOOST, 0.95);
           pingGain.gain.setValueAtTime(0.001, now + 0.35);
-          pingGain.gain.linearRampToValueAtTime(0.16, now + 0.38);
+          pingGain.gain.linearRampToValueAtTime(pingPeakGain, now + 0.38);
           pingGain.gain.exponentialRampToValueAtTime(0.001, now + 0.56);
 
           pingOsc.connect(pingGain);
@@ -462,7 +465,7 @@
 
     window.addEventListener('pointerdown', () => ensureAudio(), { once: true });
 
-    // ২. সিন কনফিগারেশন (প্রতিটি সিনের সব ভয়েস কথা শেষ হলে পরের সিনে যাবে)
+    // ২. সিন কনফিগারেশন (আপনার ভয়েসের সাথে সিঙ্ক করা ২-শব্দের ভয়েসওভার)
     const SCENES = [
       {
         id: 'overview',
@@ -472,7 +475,7 @@
         camPos: [9.8, 7.4, 10.4],
         target: [0, 0, 0],
         headline: 'সুপারফাস্ট স্টোরেজ প্রযুক্তি NVMe SSD',
-        voiceover: 'সাধারণ হার্ডড্রাইভের চেয়ে কয়েকগুণ দ্রুতগতির স্টোরেজ NVMe SSD'
+        voiceover: 'সাধারণ হার্ডড্রাইভের চেয়ে কয়েকগুণ দ্রুতগতির স্টোরেজ SSD'
       },
       {
         id: 'connector',
@@ -516,7 +519,7 @@
         target: [-0.22, 0.22, 0.22],
         title: 'DRAM ক্যাশ মেমোরি',
         headline: 'তাৎক্ষণিক ফাইল অ্যাক্সেস ক্যাশ মেমোরি',
-        voiceover: 'DRAM ক্যাশ দ্রুত ফাইল খুঁজে গতি বাড়ায়'
+        voiceover: 'এবং DRAM ক্যাশ দ্রুত ফাইল খুঁজে গতি বাড়ায়'
       },
       {
         id: 'nand',
@@ -537,7 +540,7 @@
         camPos: [9.6, 7.6, 10.1],
         target: [0, 0.22, 0],
         headline: 'সম্পূর্ণ হার্ডওয়্যার আর্কিটেকচার এক্সপ্লোডেড ভিউ',
-        voiceover: 'সব চিপ মিলে সম্পূর্ণ NVMe SSD তৈরি হয়'
+        voiceover: 'সব চিপ মিলে সম্পূর্ণ SSD তৈরি হয়'
       }
     ];
 
